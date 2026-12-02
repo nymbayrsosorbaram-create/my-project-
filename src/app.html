@@ -226,6 +226,13 @@
   .mcount { display: inline-block; min-width: 34px; padding: 2px 8px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--yellow); font-weight: 900; font-size: 16px; }
   .mbar { display: inline-block; height: 16px; min-width: 6px; border: 2px solid var(--ink); border-radius: 999px; vertical-align: middle; }
   .dates span.mday { cursor: pointer; } .dates span.mday:hover { background: var(--yellow); }
+  #lock { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: var(--sky); }
+  body.locked > header, body.locked > .groups, body.locked > .shell { visibility: hidden; }
+  .lock-card { width: min(420px, 100%); background: var(--paper); border: 3px solid var(--ink); border-radius: 24px; box-shadow: 6px 6px 0 var(--ink); padding: 24px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  .lock-card h2 { margin: 0; font-size: 20px; font-weight: 900; }
+  .lock-card p { margin: 0; }
+  .lock-ic { font-size: 52px; filter: drop-shadow(2px 2px 0 var(--ink)); }
+  .lock-err { color: #a1121a; font-weight: 800; min-height: 1.2em; margin: 0; }
   #print-root { display: none; }
   @media (max-width: 760px) {
     .act-layout { grid-template-columns: 1fr; }
@@ -267,6 +274,7 @@
   <button class="btn primary" id="btn-word">📄 Word татах</button>
   <button class="btn pink" id="btn-json">💾 JSON хадгалах</button>
   <label class="btn lilac" style="flex-direction:row;color:inherit;font-size:14px">📂 JSON нээх<input type="file" id="file-json" accept=".json" hidden></label>
+  <button class="btn mint" id="btn-share">🔐 Кодтой файл үүсгэх</button>
 </header>
 
 <div class="groups" id="groups"></div>
@@ -300,6 +308,22 @@
   </form>
 </dialog>
 
+<!-- Кодтой файл үүсгэх -->
+<dialog id="dlg-share">
+  <form method="dialog" autocomplete="off">
+    <h3>🔐 Бусдад илгээх кодтой файл</h3>
+    <p class="muted">Таны одоогийн хувилбар (бүх засвартай нь) кодоор шифрлэгдсэн нэг файл болно. Хүлээн авсан хүн файлыг нээгээд кодыг оруулж байж л төлөвлөгөөг харна.</p>
+    <label>Тусгай код (6-аас дээш тэмдэгт)<input type="password" id="share-code" minlength="6" required></label>
+    <label>Кодоо дахин оруулах<input type="password" id="share-code2" minlength="6" required></label>
+    <div class="hint">⚠️ Кодоо мартвал файлыг хэн ч нээж чадахгүй – кодоо найдвартай газар тэмдэглээрэй. Кодыг файлтай нэг мессежээр биш, тусад нь (утсаар гэх мэт) хэлээрэй.</div>
+    <p class="lock-err" id="share-err" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn" value="cancel" formnovalidate>Болих</button>
+      <button class="btn primary" value="ok" id="share-go">📥 Үүсгэж татах</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Мөр засах -->
 <dialog id="dlg-row">
   <form method="dialog">
@@ -319,9 +343,66 @@
   </form>
 </dialog>
 
+<script id="plan-data" type="application/json">/*__PLAN_DATA__*/null</script>
 <script>
-const ORIGINAL = /*__PLAN_DATA__*/null;
-(() => {
+// Файлын анхны хуулбар (кодтой файл үүсгэхэд ашиглана) – render хийхээс өмнө авна
+const SNAPSHOT = '<!doctype html>\n' + document.documentElement.outerHTML;
+const PAYLOAD = JSON.parse(document.getElementById('plan-data').textContent);
+
+// ---------- Шифрлэлт (AES-GCM 256, PBKDF2-SHA256) ----------
+const LOCK = (() => {
+  const ITER = 250000, enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const canZip = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+  const pipe = async (u8, stream) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer());
+  async function key(code, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(code.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  return {
+    available: () => !!(window.crypto && crypto.subtle),
+    async lock(obj, code) {
+      let data = enc.encode(JSON.stringify(obj));
+      if (canZip) data = await pipe(data, new CompressionStream('gzip'));
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(code, salt, ITER), data));
+      return { v: 1, kdf: 'PBKDF2-SHA256', iter: ITER, gzip: canZip, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+    },
+    async unlock(L, code) {
+      const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(L.iv) }, await key(code, unb64(L.salt), L.iter), unb64(L.ct)));
+      return JSON.parse(dec.decode(L.gzip ? await pipe(pt, new DecompressionStream('gzip')) : pt));
+    },
+  };
+})();
+
+function showLockScreen(L) {
+  const el = document.createElement('div');
+  el.id = 'lock';
+  el.innerHTML = `<form class="lock-card" autocomplete="off">
+      <div class="lock-ic" aria-hidden="true">🔒</div>
+      <h2>Цэцэрлэгийн жилийн төлөвлөгөө</h2>
+      <p>Энэ файл кодоор хамгаалагдсан. Нээхийн тулд тусгай кодоо оруулна уу.</p>
+      <input type="password" id="lock-code" placeholder="Тусгай код" required autofocus>
+      <button class="btn primary" id="lock-go">🔓 Нээх</button>
+      <p class="lock-err" id="lock-err" role="alert"></p>
+    </form>`;
+  document.body.appendChild(el);
+  const form = el.querySelector('form'), err = el.querySelector('#lock-err'), btn = el.querySelector('#lock-go');
+  if (!LOCK.available()) { err.textContent = 'Энэ хөтөч шифр тайлах боломжгүй байна. Chrome, Edge, Firefox-ийн шинэ хувилбараар нээнэ үү.'; btn.disabled = true; }
+  form.onsubmit = async e => {
+    e.preventDefault(); err.textContent = ''; btn.disabled = true; btn.textContent = '⏳ Шалгаж байна...';
+    try {
+      const data = await LOCK.unlock(L, el.querySelector('#lock-code').value);
+      el.remove(); document.body.classList.remove('locked'); start(data);
+    } catch {
+      err.textContent = '❌ Код буруу байна. Дахин оролдоно уу.';
+      btn.disabled = false; btn.textContent = '🔓 Нээх'; el.querySelector('#lock-code').select();
+    }
+  };
+}
+
+function start(ORIGINAL) {
   const KEY = 'kg-annual-plan-v1';
   const MONTHS = ORIGINAL.months;               // ['09',...,'05']
   const TERMS = [['1 улирал', 3], ['2 улирал', 3], ['3 улирал', 3]];
@@ -645,6 +726,31 @@ const ORIGINAL = /*__PLAN_DATA__*/null;
 
   $('#btn-print').onclick = () => ui.view === 'month' ? printMonth() : doPrint();
   $('#btn-word').onclick = () => ui.view === 'month' ? exportMonthWord() : exportWord();
+  $('#btn-share').onclick = () => {
+    const dlg = $('#dlg-share'), form = dlg.querySelector('form');
+    form.reset(); $('#share-err').textContent = '';
+    if (!LOCK.available()) { alert('Энэ хөтөч шифрлэлт дэмжихгүй байна. Chrome, Edge, Firefox ашиглана уу.'); return; }
+    form.onsubmit = async e => {
+      if (e.submitter?.value !== 'ok') return;
+      e.preventDefault();
+      const c1 = $('#share-code').value, c2 = $('#share-code2').value;
+      if (c1.length < 6) { $('#share-err').textContent = 'Код дор хаяж 6 тэмдэгттэй байна.'; return; }
+      if (c1 !== c2) { $('#share-err').textContent = 'Хоёр код таарахгүй байна.'; return; }
+      const go = $('#share-go'); go.disabled = true; go.textContent = '⏳ Шифрлэж байна...';
+      try {
+        const locked = await LOCK.lock(data, c1);
+        const json = JSON.stringify({ locked }).replace(/<\//g, '<\\/');
+        const dataEl = document.getElementById('plan-data').outerHTML;
+        const html = SNAPSHOT.replace(dataEl, `<script id="plan-data" type="application/json">${json}<\/script>`);
+        if (html === SNAPSHOT) throw new Error('snapshot');
+        download(html, 'tsetserleg_tolovlogoo_kodtoi.html', 'text/html');
+        dlg.close();
+        alert('✅ Кодтой файл татагдлаа. Энэ файлыг хүссэн хүндээ илгээгээд, кодыг нь тусад нь хэлээрэй.');
+      } catch (err) { $('#share-err').textContent = 'Файл үүсгэж чадсангүй: ' + err.message; }
+      go.disabled = false; go.textContent = '📥 Үүсгэж татах';
+    };
+    dlg.showModal();
+  };
   $('#btn-json').onclick = () => download(JSON.stringify(data, null, 1), `tsetserleg_tolovlogoo_${G().year}.json`, 'application/json');
   $('#file-json').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
@@ -1162,7 +1268,10 @@ const ORIGINAL = /*__PLAN_DATA__*/null;
 
 
   render();
-})();
+}
+
+if (PAYLOAD && PAYLOAD.locked) { document.body.classList.add('locked'); showLockScreen(PAYLOAD.locked); }
+else start(PAYLOAD);
 </script>
 </body>
 </html>

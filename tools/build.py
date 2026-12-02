@@ -91,6 +91,6 @@ for gname, m in DRAFTS:
         g.setdefault('monthly', {})[m] = draft_month(g, m)
 
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-assert '/*__PLAN_DATA__*/null' in tpl
+assert '/*__PLAN_DATA__*/null' in tpl  # <script type="application/json"> дотор
 (root / 'index.html').write_text(tpl.replace('/*__PLAN_DATA__*/null', payload), encoding='utf-8')
 print('index.html', (root / 'index.html').stat().st_size, 'bytes')
