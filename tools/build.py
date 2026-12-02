@@ -18,6 +18,8 @@ def month_from_sample(s, g):
         # Загварт ороогүй чиглэлийг (ж: Ахлах бүлэгт Хөгжим) шүүлтээс хасна
         'exclude': [d['name'] for d in g['directions'] if not any(f['dir'].upper() == d['name'] for f in s['filter'])],
         'remark': s.get('remark', ''),
+        # Загварын шүүлт "эхэнд уялдаа" дарааллаар бус бол жилийн төлөвлөгөөний дарааллыг хадгална
+        'filterOrder': 'form' if [f['form'] for f in s['filter']] == sorted((f['form'] for f in s['filter']), key=lambda x: x != 'Уялдаа') else 'plan',
         'links': {f['code']: f['link'] for f in s['filter']},
         'notes': {code: note for code, note in ((f['code'], extra_days(f, s['schedule'])) for f in s['filter']) if note},
         'schedule': [{'date': d['date'], 'code': d['code'], 'link': d['link']} for d in s['schedule']],

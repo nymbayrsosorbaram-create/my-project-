@@ -692,19 +692,21 @@ const ORIGINAL = /*__PLAN_DATA__*/null;
 
   // Жилийн төлөвлөгөөнөөс тухайн сарын шүүлт (уялдаа эхэнд, дараа нь давтамж)
   function filterRows(g, m) {
-    const mo = monthObj(g, m), mi = MONTHS.indexOf(m), out = { u: [], d: [] };
+    const mo = monthObj(g, m), mi = MONTHS.indexOf(m), out = { u: [], d: [] }, all = [];
     g.directions.forEach(d => {
       if (mo.exclude.includes(d.name)) return;
       d.rows.forEach(r => {
         const c = r.months[mi];
         if (!c || !c.t) return;
         const dates = mo.schedule.filter(s => s.date && (s.code === r.code || s.link === r.code)).map(s => mmdd(s.date));
-        out[c.t].push({ code: r.code, text: r.text, t: c.t, dir: d.name,
+        const row = { code: r.code, text: r.text, t: c.t, dir: d.name,
           link: mo.links[r.code] ?? (c.t === 'u' ? c.code : ''),
-          dates: [...new Set(dates)].sort(), note: mo.notes[r.code] || '' });
+          dates: [...new Set(dates)].sort(), note: mo.notes[r.code] || '' };
+        out[c.t].push(row); all.push(row);
       });
     });
-    return [...out.u, ...out.d];
+    // 'plan' – жилийн төлөвлөгөөний дарааллаар; анхдагч – эхэнд уялдаа, дараа нь давтамж
+    return mo.filterOrder === 'plan' ? all : [...out.u, ...out.d];
   }
   // Хуваариас гарсан өдөр + гараар нэмсэн өдөр (эрэмбэлж) + бусад тэмдэглэл (ж: Өдөр бүр)
   function daysText(f) {
@@ -774,6 +776,7 @@ const ORIGINAL = /*__PLAN_DATA__*/null;
         <div class="formgrid">
           <label>Гарын үсгийн хэсэг<select id="m-aw">${['БАТЛАВ', 'ХЯНАСАН'].map(w => `<option ${(mo.approveWord || 'БАТЛАВ') === w ? 'selected' : ''}>${w}</option>`).join('')}</select></label>
           <label>Батлах албан тушаал<input id="m-apt" value="${esc(mo.approverTitle)}"></label>
+          <label>Шүүлтийн эрэмбэ<select id="m-ord"><option value="form">Эхэнд уялдаа, дараа нь давтамж</option><option value="plan" ${mo.filterOrder === 'plan' ? 'selected' : ''}>Жилийн төлөвлөгөөний дарааллаар</option></select></label>
           <label>Батлах хүн<input id="m-ap" value="${esc(mo.approver)}" placeholder="ж: Ц.ОДОНЧИМЭГ"></label>
         </div>
         <div class="chk">Шүүлтэд оруулах чиглэл:
@@ -792,6 +795,7 @@ const ORIGINAL = /*__PLAN_DATA__*/null;
           <td>${dem(g.directions.find(d => d.name === x.dir) || {})} ${esc(title(x.dir))}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted">Хэрэгжүүлэх өдрийг “Хуваарь”-аас автоматаар (үндсэн болон уялдаа байдлаар орсон өдрүүд) бөглөнө. Бусад өдөр давтан хэрэгжүүлэх бол доорх нүдэнд “02.16, 02.17” эсвэл “Өдөр бүр” гэж нэмж бичнэ.</p>`;
     $('#m-aw').onchange = e => { mo.approveWord = e.target.value; save(); };
+    $('#m-ord').onchange = e => { mo.filterOrder = e.target.value; save(); render(); };
     $('#m-apt').oninput = e => { mo.approverTitle = e.target.value; save(); };
     $('#m-ap').oninput = e => { mo.approver = e.target.value; save(); };
     box.querySelectorAll('[data-ex]').forEach(c => c.onchange = () => {
