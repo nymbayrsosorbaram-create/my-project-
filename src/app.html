@@ -223,6 +223,9 @@
   h3.sec { font-size: 16px; font-weight: 900; margin: 12px 0 4px; }
   textarea.ag { resize: vertical; overflow: hidden; min-height: 38px; }
   .mt.steps td { background: #fff !important; }
+  .mcount { display: inline-block; min-width: 34px; padding: 2px 8px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--yellow); font-weight: 900; font-size: 16px; }
+  .mbar { display: inline-block; height: 16px; min-width: 6px; border: 2px solid var(--ink); border-radius: 999px; vertical-align: middle; }
+  .dates span.mday { cursor: pointer; } .dates span.mday:hover { background: var(--yellow); }
   #print-root { display: none; }
   @media (max-width: 760px) {
     .act-layout { grid-template-columns: 1fr; }
@@ -731,7 +734,8 @@ const ORIGINAL = /*__PLAN_DATA__*/null;
     const g = G(), m = ui.month, mo = monthObj(g, m), f = filterRows(g, m);
     const written = mo.schedule.filter(s => actFilled(mo.acts[s.date])).length;
     const tabs = [['filter', '🔎', 'Үр дүнгийн шүүлт', f.length], ['schedule', '📅', 'Хуваарь', mo.schedule.length],
-                  ['acts', '🧩', 'Үйл ажиллагаа', `${written}/${mo.schedule.length}`], ['readings', '📖', 'Чанга уншлага', mo.readings.length]];
+                  ['acts', '🧩', 'Үйл ажиллагаа', `${written}/${mo.schedule.length}`], ['readings', '📖', 'Чанга уншлага', mo.readings.length],
+                  ['methods', '🧠', 'Сургалтын арга', methodStats(mo).list.length]];
     $('#content').innerHTML = `
       <h2><span class="ic">✏️</span>${title(g.name)} бүлэг — сарын төлөвлөлт</h2>
       <p class="muted">Жилийн төлөвлөгөөний тухайн сарын баганаас суралцахуйн үр дүнг автоматаар шүүж, өдөр бүрийн үйл ажиллагааг бичнэ.</p>
@@ -763,7 +767,7 @@ const ORIGINAL = /*__PLAN_DATA__*/null;
       if (!confirm('Энэ сарын ноорогт бичсэн зүйл устаж, ирсэн Word файлын хувилбараар солигдоно. Үргэлжлүүлэх үү?')) return;
       g.monthly[m] = clone(origMonth(g, m)); save(); render();
     };
-    ({ filter: mFilter, schedule: mSchedule, acts: mActs, readings: mReadings })[ui.mtab]?.(g, m, mo, f);
+    ({ filter: mFilter, schedule: mSchedule, acts: mActs, readings: mReadings, methods: mMethods })[ui.mtab]?.(g, m, mo, f);
     autoGrow($('#mbody'));
   }
 
@@ -934,6 +938,65 @@ const ORIGINAL = /*__PLAN_DATA__*/null;
     };
     $('#a-print').onclick = () => printDocs(actDoc(g, mo, s) + mo.readings.filter(r => readingFirst(g, m, r) === s.date).map(r => readingDoc(r)).join(''));
     $('#a-word').onclick = () => wordDownload(actDoc(g, mo, s), `${title(g.name)}_${s.date}_үйл_ажиллагаа.doc`);
+  }
+
+  // ---------- 5. Сургалтын арга ----------
+  // "Тоглоомонд суурилсан арга (давтамж)" → "Тоглоомонд суурилсан арга"; хаалтанд "давтамж" байвал тусад нь тоолно
+  const methodKey = s => (s || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  function methodStats(mo) {
+    const map = new Map(); let none = [];
+    (mo?.schedule || []).filter(s => s.date).forEach(s => {
+      const a = mo.acts?.[s.date], raw = a?.method || '', k = methodKey(raw);
+      if (!k) { none.push(s); return; }
+      if (!map.has(k)) map.set(k, { name: k, n: 0, rep: 0, days: [] });
+      const e = map.get(k); e.n++; e.days.push(s);
+      if (/давтамж/i.test(raw)) e.rep++;
+    });
+    const list = [...map.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    return { list, none, total: list.reduce((t, e) => t + e.n, 0) };
+  }
+  const M_COLORS = ['#ff8fab', '#ffd23f', '#7ee0b5', '#9cc8ff', '#c3a6ff', '#ffa45c', '#5cc8ff', '#b5eb8f', '#f7a8d8', '#d4b483'];
+
+  function mMethods(g, m, mo) {
+    const box = $('#mbody'), st = methodStats(mo);
+    const max = Math.max(1, ...st.list.map(e => e.n));
+    const color = new Map(st.list.map((e, i) => [e.name, M_COLORS[i % M_COLORS.length]]));
+    // Бүх сарын харьцуулалт
+    const months = MONTHS.filter(x => g.monthly?.[x]?.schedule?.length);
+    const per = Object.fromEntries(months.map(x => [x, methodStats(g.monthly[x])]));
+    const allNames = [...new Set(months.flatMap(x => per[x].list.map(e => e.name)))]
+      .map(n => ({ n, t: months.reduce((s, x) => s + (per[x].list.find(e => e.name === n)?.n || 0), 0) }))
+      .sort((a, b) => b.t - a.t);
+    box.innerHTML = `
+      <h3 class="sec">🧠 ${+m}-р сард ашигласан сургалтын арга</h3>
+      <div class="cards">
+        <div class="card"><span class="em">🧠</span><div class="v">${st.list.length}</div><div class="l">Төрлийн арга</div></div>
+        <div class="card"><span class="em">📅</span><div class="v">${st.total}</div><div class="l">Үйл ажиллагааны өдөр</div></div>
+        <div class="card"><span class="em">🏆</span><div class="v" style="font-size:18px;line-height:1.3;padding-top:6px">${esc(st.list[0]?.name || '—')}</div><div class="l">Хамгийн их хэрэглэсэн</div></div>
+      </div>
+      ${st.list.length ? `<div class="scroll"><table class="mt">
+        <thead><tr><th>Сургалтын арга</th><th style="width:70px">Тоо</th><th style="width:30%">Харьцаа</th><th>Хэрэгжүүлсэн өдрүүд</th></tr></thead>
+        <tbody>${st.list.map(e => `<tr>
+          <td><b>${esc(e.name)}</b>${e.rep ? `<div class="muted">үүнээс давтамж: ${e.rep}</div>` : ''}</td>
+          <td class="c"><span class="mcount">${e.n}</span></td>
+          <td><span class="mbar" style="width:${Math.round(100 * e.n / max)}%;background:${color.get(e.name)}"></span><span class="muted"> ${Math.round(100 * e.n / Math.max(1, st.total))}%</span></td>
+          <td><div class="dates">${e.days.map(s => `<span class="mday" data-go="${esc(s.date)}" title="${esc(s.code)}">${mmdd(s.date)}</span>`).join('')}</div></td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Нийт</td><td class="c"><span class="mcount">${st.total}</span></td><td colspan="2"></td></tr></tfoot>
+      </table></div>` : '<p class="muted">Энэ сард үйл ажиллагааны төлөвлөлт хараахан бичигдээгүй байна.</p>'}
+      ${st.none.length ? `<div class="warn-box">⚠️ Сургалтын арга бичээгүй өдөр (${st.none.length}): ${st.none.map(s => `<a href="#" data-go="${esc(s.date)}">${mmdd(s.date)}</a>`).join(', ')}</div>` : ''}
+      <p class="muted">Өдрийн огноо дээр дарвал тухайн өдрийн үйл ажиллагааны төлөвлөлт нээгдэнэ. «(давтамж)» гэх мэт хаалтан доторх тэмдэглэгээг нэг арга гэж тооцно.</p>
+      ${months.length > 1 ? `<h3 class="sec">📊 ${title(g.name)} бүлгийн бүх сарын харьцуулалт</h3>
+      <div class="scroll"><table class="mt">
+        <thead><tr><th>Сургалтын арга</th>${months.map(x => `<th class="c" style="width:52px">${x === m ? `<u>${x}</u>` : `<a href="#" data-month="${x}">${x}</a>`}</th>`).join('')}<th class="c">Нийт</th></tr></thead>
+        <tbody>${allNames.map(({ n, t }) => `<tr><td>${esc(n)}</td>${months.map(x => {
+          const v = per[x].list.find(e => e.name === n)?.n || 0;
+          return `<td class="c" style="${v ? `background:rgba(108,76,245,${(0.08 + 0.5 * v / Math.max(1, ...months.map(y => per[y].list[0]?.n || 0))).toFixed(2)})` : ''}">${v || ''}</td>`;
+        }).join('')}<td class="c"><b>${t}</b></td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Нийт өдөр</td>${months.map(x => `<td class="c">${per[x].total}</td>`).join('')}<td class="c">${months.reduce((s, x) => s + per[x].total, 0)}</td></tr>
+          <tr><td>Төрлийн арга</td>${months.map(x => `<td class="c">${per[x].list.length}</td>`).join('')}<td class="c">${allNames.length}</td></tr></tfoot>
+      </table></div>` : ''}`;
+    box.querySelectorAll('[data-go]').forEach(el => el.onclick = e => { e.preventDefault(); ui.mtab = 'acts'; ui.act = el.dataset.go; render(); });
+    box.querySelectorAll('[data-month]').forEach(el => el.onclick = e => { e.preventDefault(); ui.month = el.dataset.month; render(); });
   }
 
   // ---------- 4. Чанга уншлага ----------
