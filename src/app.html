@@ -432,6 +432,11 @@ function start(ORIGINAL) {
     // Шинээр нэмэгдсэн сарыг нэмнэ (хэрэглэгчийн бичсэн сарыг дарахгүй)
     Object.keys(om).forEach(k => {
       const cur = g.monthly[k];
+      // Хэрэглэгчийн хүсэлтээр заавал шинэчлэх сар: хуучныг нөөцөлж, нэг удаа солино
+      if (om[k].forceRev && cur && cur.forceRev !== om[k].forceRev) {
+        try { localStorage.setItem(`${KEY}:backup:${g.name}:${k}`, JSON.stringify(cur)); } catch {}
+        g.monthly[k] = clone(om[k]); g.monthly[k].refreshed = true; return;
+      }
       // Өмнө түгээсэн хувилбар (ноорог) хэвээрээ байвал шинэ хувилбараар солино
       if (cur && om[k].supersedes?.includes(fnv(JSON.stringify(cur)))) { g.monthly[k] = clone(om[k]); return; }
       const written = cur && Object.values(cur.acts || {}).some(a => a && (a.method || a.competence || a.criteria || (a.steps || []).some(x => x.teacher || x.learner)));
@@ -858,6 +863,8 @@ function start(ORIGINAL) {
         <button class="btn primary small" id="m-word">📄 Сарыг Word-оор</button></div>
       ${!mo.draft && origMonth(g, m)?.origin && mo.origin !== origMonth(g, m).origin ? `<div class="warn-box">📥 Энэ сарын Word файлын хувилбар системд ирсэн байна. Таны одоогийн хувилбар (засвар орсон ноорог) түүнээс өөр.
         <button class="btn small primary" id="m-useorig2">Ирсэн хувилбараар солих</button> <button class="btn small" id="m-keep">Одоогийнхоо үлдээх</button></div>` : ''}
+      ${mo.refreshed ? `<div class="warn-box">🔄 Энэ сарыг таны илгээсэн Word файлын хувилбараар шинэчиллээ. Өмнөх хувилбар тань нөөцөд хадгалагдсан.
+        <button class="btn small" id="m-restore">Өмнөх хувилбараа сэргээх</button> <button class="btn small primary" id="m-okref">Ойлголоо</button></div>` : ''}
       ${mo.draft ? `<div class="warn-box">📝 <b>Ноорог:</b> энэ сарын Word файл ирээгүй тул шүүлт, хуваарийг жилийн төлөвлөгөөнөөс автоматаар үүсгэсэн. Амралтын өдрүүдийг шалгаж, үйл ажиллагаа, чанга уншлагыг бөглөнө үү. <button class="btn small" id="m-undraft">Ноорог тэмдгийг арилгах</button>
         ${origMonth(g, m) ? `<br>📥 Энэ сарын Word файлын хувилбар системд ирсэн байна. <button class="btn small primary" id="m-useorig">Ирсэн хувилбараар солих</button>` : ''}</div>` : ''}
       <div id="mbody"></div>`;
@@ -865,6 +872,15 @@ function start(ORIGINAL) {
     $('#content').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { ui.mtab = b.dataset.t; render(); });
     $('#m-print').onclick = printMonth; $('#m-word').onclick = exportMonthWord;
     if (mo.draft) $('#m-undraft').onclick = () => { delete mo.draft; save(); render(); };
+    if (mo.refreshed) {
+      $('#m-okref').onclick = () => { delete mo.refreshed; save(); render(); };
+      $('#m-restore').onclick = () => {
+        let old = null; try { old = JSON.parse(localStorage.getItem(`${KEY}:backup:${g.name}:${m}`)); } catch {}
+        if (!old) { alert('Нөөц олдсонгүй.'); return; }
+        if (!confirm('Word файлын хувилбарыг орхиж, өмнөх хувилбараа сэргээх үү?')) return;
+        old.forceRev = mo.forceRev; g.monthly[m] = old; save(); render();
+      };
+    }
     if ($('#m-useorig2')) {
       $('#m-useorig2').onclick = () => {
         if (!confirm('Одоогийн хувилбар устаж, ирсэн Word файлын хувилбараар солигдоно. Үргэлжлүүлэх үү?')) return;

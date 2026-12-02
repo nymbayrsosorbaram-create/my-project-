@@ -32,6 +32,8 @@ def month_from_sample(s, g):
 # Өмнө нь өөр агуулгаар (ж: Claude-ийн боловсруулсан ноорог) түгээгдсэн сарууд: тэр хувилбарын хэш.
 # Хэрэглэгчийн хөтөчид хадгалагдсан хувилбар нь яг тэр хэвээрээ бол шинэ файлаар автоматаар солигдоно.
 superseded = json.loads((root / 'data' / 'superseded.json').read_text(encoding='utf-8'))
+# Хэрэглэгчийн хүсэлтээр хадгалсан хувилбарыг нь нөөцөлж, нэг удаа заавал шинэчлэх сарууд
+force = json.loads((root / 'data' / 'force-refresh.json').read_text(encoding='utf-8'))
 
 for p in sorted((root / 'data').glob('month-*.json')):
     s = json.loads(p.read_text(encoding='utf-8'))
@@ -42,6 +44,9 @@ for p in sorted((root / 'data').glob('month-*.json')):
         if sup:
             mo['origin'] = p.stem
             mo['supersedes'] = sup
+        rev = force.get(s['group'], {}).get(s['month'])
+        if rev:
+            mo['forceRev'] = rev
         g.setdefault('monthly', {})[s['month']] = mo
 
 # Файл ирээгүй сарууд: жилийн төлөвлөгөөнөөс шүүлт, хуваарийг автоматаар үүсгэсэн ноорог.
