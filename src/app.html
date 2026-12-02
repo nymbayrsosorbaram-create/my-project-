@@ -436,7 +436,10 @@ function start(ORIGINAL) {
       if (cur && om[k].supersedes?.includes(fnv(JSON.stringify(cur)))) { g.monthly[k] = clone(om[k]); return; }
       const written = cur && Object.values(cur.acts || {}).some(a => a && (a.method || a.competence || a.criteria || (a.steps || []).some(x => x.teacher || x.learner)));
       // Хоосон сар, эсвэл үйл ажиллагаа бичээгүй ноорог сарыг шинэ өгөгдлөөр солино
-      if (!cur || (!cur.schedule?.length && !cur.readings?.length) || (cur.draft && !om[k].draft && !written)) g.monthly[k] = clone(om[k]);
+      // Хоосон сар, эсвэл үйл ажиллагаа, чанга уншлага огт бичигдээгүй сар (ж: зөвхөн хоосон өдрүүд үүсгэсэн)-ыг
+      // ирсэн өгөгдлөөр солино. Ноорог (draft) өгөгдлөөр хэрэглэгчийн хуваарийг дарахгүй.
+      const blank = cur && !written && !cur.readings?.length;
+      if (!cur || (blank && (!om[k].draft || !cur.schedule?.some(s => s.code)))) g.monthly[k] = clone(om[k]);
     });
   });
   if (!MONTHS.includes(ui.month)) {
@@ -886,6 +889,7 @@ function start(ORIGINAL) {
         <div class="formgrid">
           <label>Гарын үсгийн хэсэг<select id="m-aw">${['БАТЛАВ', 'ХЯНАСАН'].map(w => `<option ${(mo.approveWord || 'БАТЛАВ') === w ? 'selected' : ''}>${w}</option>`).join('')}</select></label>
           <label>Батлах албан тушаал<input id="m-apt" value="${esc(mo.approverTitle)}"></label>
+          ${origMonth(g, m) ? `<label>Ирсэн Word хувилбар<button class="btn small" id="m-reset" type="button">↺ Ирсэн хувилбар руу буцаах</button></label>` : ''}
           <label>Шүүлтийн эрэмбэ<select id="m-ord"><option value="form">Эхэнд уялдаа, дараа нь давтамж</option><option value="plan" ${mo.filterOrder === 'plan' ? 'selected' : ''}>Жилийн төлөвлөгөөний дарааллаар</option></select></label>
           <label>Батлах хүн<input id="m-ap" value="${esc(mo.approver)}" placeholder="ж: Ц.ОДОНЧИМЭГ"></label>
         </div>
@@ -906,6 +910,10 @@ function start(ORIGINAL) {
       <p class="muted">Хэрэгжүүлэх өдрийг “Хуваарь”-аас автоматаар (үндсэн болон уялдаа байдлаар орсон өдрүүд) бөглөнө. Бусад өдөр давтан хэрэгжүүлэх бол доорх нүдэнд “02.16, 02.17” эсвэл “Өдөр бүр” гэж нэмж бичнэ.</p>`;
     $('#m-aw').onchange = e => { mo.approveWord = e.target.value; save(); };
     $('#m-ord').onchange = e => { mo.filterOrder = e.target.value; save(); render(); };
+    if ($('#m-reset')) $('#m-reset').onclick = () => {
+      if (!confirm(`${+m}-р сарын шүүлт, хуваарь, үйл ажиллагаа, чанга уншлагыг ирсэн Word файлын хувилбараар солих уу? Энэ сард хийсэн засвар устна.`)) return;
+      g.monthly[m] = clone(origMonth(g, m)); save(); render();
+    };
     $('#m-apt').oninput = e => { mo.approverTitle = e.target.value; save(); };
     $('#m-ap').oninput = e => { mo.approver = e.target.value; save(); };
     box.querySelectorAll('[data-ex]').forEach(c => c.onchange = () => {
