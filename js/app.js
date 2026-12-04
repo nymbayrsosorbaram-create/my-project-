@@ -1743,8 +1743,16 @@
     });
   }
 
+  function renderLicense(lic) {
+    $("licInfo").textContent = `Лиценз эзэмшигч: ${lic.name || "—"}` +
+      (lic.issued ? ` · Олгосон: ${lic.issued}` : "") + (lic.until ? ` · Дуусах: ${lic.until}` : " · Хугацаагүй");
+  }
+
   async function init() {
+    const lic = await License.ensure();
     await load();
+    renderLicense(lic);
+    $("btnLicense").addEventListener("click", async () => renderLicense(await License.change()));
     const opts = obj => Object.keys(obj).map(k => `<option value="${k}">${typeof obj[k] === "string" ? obj[k] : obj[k].name}</option>`).join("");
     $("fActivity").innerHTML = opts(ACTIVITIES);
     $("fAssess").innerHTML = opts(ASSESS_TYPES);
