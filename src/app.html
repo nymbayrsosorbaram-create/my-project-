@@ -232,6 +232,7 @@
   .lock-card h2 { margin: 0; font-size: 20px; font-weight: 900; }
   .lock-card p { margin: 0; }
   .lock-ic { font-size: 52px; filter: drop-shadow(2px 2px 0 var(--ink)); }
+  .lock-card textarea { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; }
   .lock-err { color: #a1121a; font-weight: 800; min-height: 1.2em; margin: 0; }
   #print-root { display: none; }
   @media (max-width: 760px) {
@@ -344,6 +345,7 @@
 </dialog>
 
 <script id="plan-data" type="application/json">/*__PLAN_DATA__*/null</script>
+<script id="license-pub" type="application/json">/*__LICENSE_PUB__*/null</script>
 <script>
 // Файлын анхны хуулбар (кодтой файл үүсгэхэд ашиглана) – render хийхээс өмнө авна
 const SNAPSHOT = '<!doctype html>\n' + document.documentElement.outerHTML;
@@ -376,6 +378,75 @@ const LOCK = (() => {
   };
 })();
 
+// ---------- Лиценз (ECDSA P-256 гарын үсэгтэй түлхүүр) ----------
+const LIC_PUB = JSON.parse(document.getElementById('license-pub').textContent);
+let LIC = null;   // идэвхтэй лицензийн мэдээлэл {n, e, i, k, o}
+const LICENSE = (() => {
+  const KEYNAME = 'kg-annual-plan-v1:license';
+  const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  async function verify(token) {
+    const t = (token || '').replace(/\s+/g, '');
+    const m = t.match(/^TSL1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
+    if (!m) throw new Error('format');
+    const key = await crypto.subtle.importKey('jwk', LIC_PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, fromB64u(m[2]), new TextEncoder().encode(m[1]));
+    if (!ok) throw new Error('signature');
+    const pl = JSON.parse(new TextDecoder().decode(fromB64u(m[1])));
+    if (pl.e && pl.e < today()) { const err = new Error('expired'); err.payload = pl; throw err; }
+    return { ...pl, token: t };
+  }
+  const why = e => e.message === 'expired' ? `⏰ Энэ лицензийн хугацаа ${e.payload.e}-нд дууссан байна. Шинэ түлхүүр авна уу.`
+    : e.message === 'format' ? '❌ Лицензийн түлхүүрийн хэлбэр буруу байна. «TSL1.» гэж эхэлсэн түлхүүрийг бүтнээр нь хуулна уу.'
+    : '❌ Лицензийн түлхүүр хүчингүй байна.';
+  function screen(msg) {
+    return new Promise(resolve => {
+      const el = document.createElement('div');
+      el.id = 'lock';
+      el.innerHTML = `<form class="lock-card" autocomplete="off">
+          <div class="lock-ic" aria-hidden="true">🪪</div>
+          <h2>Лиценз идэвхжүүлэх</h2>
+          <p>Цэцэрлэгийн жилийн төлөвлөгөөний систем. Ашиглахын тулд лицензийн түлхүүрээ оруулна уу.</p>
+          <textarea id="lic-key" rows="4" placeholder="TSL1.xxxxx.yyyyy" required spellcheck="false"></textarea>
+          <button class="btn primary" id="lic-go">✅ Идэвхжүүлэх</button>
+          <p class="lock-err" role="alert">${msg || ''}</p>
+          <p class="muted">Лицензийн эзэмшигч: Зүүнбаян-Улаан сумын хүүхдийн цэцэрлэг. Түлхүүр авах бол тэдэнд хандана уу.</p>
+        </form>`;
+      document.body.appendChild(el);
+      document.body.classList.add('locked');
+      const form = el.querySelector('form'), err = el.querySelector('.lock-err'), btn = el.querySelector('#lic-go');
+      form.onsubmit = async e => {
+        e.preventDefault(); err.textContent = ''; btn.disabled = true;
+        try {
+          const lic = await verify(el.querySelector('#lic-key').value);
+          try { localStorage.setItem(KEYNAME, lic.token); } catch {}
+          el.remove(); document.body.classList.remove('locked'); resolve(lic);
+        } catch (x) { err.textContent = why(x); btn.disabled = false; }
+      };
+    });
+  }
+  return {
+    async ensure() {
+      if (!window.crypto?.subtle) { await screen('Энэ хөтөч лиценз шалгах боломжгүй. Chrome, Edge, Firefox-ийн шинэ хувилбар ашиглана уу.'); }
+      let saved = null; try { saved = localStorage.getItem(KEYNAME); } catch {}
+      if (saved) { try { return await verify(saved); } catch (x) { return screen(why(x)); } }
+      return screen('');
+    },
+    forget() { try { localStorage.removeItem(KEYNAME); } catch {} },
+  };
+})();
+
+// Лицензийн түлхүүрт агуулагдах өгөгдлийн түлхүүрээр (AES-GCM) тайлах
+async function openLicensed(P, kB64) {
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', unb64(kB64), 'AES-GCM', false, ['decrypt']);
+  let pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(P.iv) }, key, unb64(P.ct)));
+  if (P.gzip) pt = new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+// Кодтой файлыг лицензтэй хувилбарт лицензийн түлхүүртэй хослуулж шифрлэнэ (лицензгүй хүн нээж чадахгүй)
+const codeWithLicense = code => LIC ? `${code}|${LIC.k}` : code;
+
 function showLockScreen(L) {
   const el = document.createElement('div');
   el.id = 'lock';
@@ -393,7 +464,7 @@ function showLockScreen(L) {
   form.onsubmit = async e => {
     e.preventDefault(); err.textContent = ''; btn.disabled = true; btn.textContent = '⏳ Шалгаж байна...';
     try {
-      const data = await LOCK.unlock(L, el.querySelector('#lock-code').value);
+      const data = await LOCK.unlock(L, codeWithLicense(el.querySelector('#lock-code').value));
       el.remove(); document.body.classList.remove('locked'); start(data);
     } catch {
       err.textContent = '❌ Код буруу байна. Дахин оролдоно уу.';
@@ -485,7 +556,7 @@ function start(ORIGINAL) {
   function render() {
     saveUi();
     const g = G();
-    $('#hdr-sub').textContent = `${title(g.school)} · ${g.year} оны хичээлийн жил`;
+    $('#hdr-sub').textContent = `${title(g.school)} · ${g.year} оны хичээлийн жил` + (LIC ? ` · 🪪 Лиценз: ${LIC.n}` : '');
     $('#groups').innerHTML = data.groups.map((x, i) =>
       `<button data-g="${i}" class="${i === ui.g ? 'active' : ''}"><span class="em" aria-hidden="true">${gem(x)}</span><span><b>${title(x.name)} бүлэг</b><span class="lv">${esc(x.level)}</span></span></button>`).join('');
     $('#groups').querySelectorAll('button').forEach(b => b.onclick = () => { ui.g = +b.dataset.g; render(); });
@@ -545,7 +616,18 @@ function start(ORIGINAL) {
       <div class="toolbar" style="margin-top:16px">
         <button class="btn" id="apply-all">Байгууллага, он, батлагчийг бүх бүлэгт хэрэглэх</button>
         <button class="btn danger" id="reset-group">Энэ бүлгийг анхны файлын хувилбар руу буцаах</button>
-      </div>`;
+      </div>
+      ${LIC ? `<div class="mcard" style="max-width:900px;margin-top:18px">
+        <h3 class="sec" style="margin:0">🪪 Лицензийн мэдээлэл</h3>
+        <div class="formgrid">
+          <label>Лиценз эзэмшигч<div class="ro">${esc(LIC.n)}</div></label>
+          <label>Хүчинтэй хугацаа<div class="ro">${LIC.e ? esc(LIC.e) + ' хүртэл' : 'Хугацаагүй'}</div></label>
+          <label>Лицензийн дугаар<div class="ro">${esc(LIC.i || '')}</div></label>
+          <label>Олгосон<div class="ro">${esc(LIC.o || 'Зүүнбаян-Улаан сумын хүүхдийн цэцэрлэг')}</div></label>
+        </div>
+        <div class="toolbar"><button class="btn" id="lic-change">🔁 Лицензийн түлхүүр солих</button></div>
+      </div>` : ''}`;
+    if (LIC) $('#lic-change').onclick = () => { if (confirm('Одоогийн лицензийг хасаж, шинэ түлхүүр оруулах уу?')) { LICENSE.forget(); location.reload(); } };
     $('#content').querySelectorAll('[data-k]').forEach(el => el.oninput = () => { g[el.dataset.k] = el.value; save(); });
     $('#apply-all').onclick = () => {
       data.groups.forEach(x => ['school', 'year', 'approver', 'date', 'place'].forEach(k => x[k] = g[k])); save(); render();
@@ -746,7 +828,7 @@ function start(ORIGINAL) {
       if (c1 !== c2) { $('#share-err').textContent = 'Хоёр код таарахгүй байна.'; return; }
       const go = $('#share-go'); go.disabled = true; go.textContent = '⏳ Шифрлэж байна...';
       try {
-        const locked = await LOCK.lock(data, c1);
+        const locked = await LOCK.lock(data, codeWithLicense(c1));
         const json = JSON.stringify({ locked }).replace(/<\//g, '<\\/');
         const dataEl = document.getElementById('plan-data').outerHTML;
         const html = SNAPSHOT.replace(dataEl, `<script id="plan-data" type="application/json">${json}<\/script>`);
@@ -1294,8 +1376,16 @@ function start(ORIGINAL) {
   render();
 }
 
-if (PAYLOAD && PAYLOAD.locked) { document.body.classList.add('locked'); showLockScreen(PAYLOAD.locked); }
-else start(PAYLOAD);
+(async function boot() {
+  if (LIC_PUB) LIC = await LICENSE.ensure();
+  if (PAYLOAD && PAYLOAD.locked) { document.body.classList.add('locked'); showLockScreen(PAYLOAD.locked); return; }
+  if (PAYLOAD && PAYLOAD.licensed) {
+    try { start(await openLicensed(PAYLOAD.licensed, LIC.k)); }
+    catch { LICENSE.forget(); alert('Энэ лиценз энэ хувилбарын системд тохирохгүй байна. Шинэ түлхүүр оруулна уу.'); location.reload(); }
+    return;
+  }
+  start(PAYLOAD);
+})();
 </script>
 </body>
 </html>

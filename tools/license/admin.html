@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лицензийн менежер</title>
+<style>
+  :root { --ink: #2b2140; --paper: #fffaf0; --sky: #bfe6ff; --yellow: #ffd23f; --pink: #ff8fab; --mint: #7ee0b5; --lilac: #c3a6ff; --muted: #6b5f80; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 40px; background: var(--sky); color: var(--ink); font: 600 14px/1.5 "Nunito", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: 24px; font-weight: 900; margin: 0; }
+  .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 4px 4px 0 var(--ink); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .warn { background: #fff1d6; color: #8a3b00; }
+  label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; font-size: 13px; }
+  input, textarea { font: inherit; border: 2.5px solid var(--ink); border-radius: 12px; padding: 8px 10px; background: #fff; width: 100%; color: var(--ink); }
+  textarea { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .btn { font: inherit; font-weight: 800; border: 2.5px solid var(--ink); border-radius: 999px; padding: 7px 16px; background: #fff; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+  .btn.primary { background: var(--yellow); } .btn.small { padding: 2px 10px; font-size: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chk { flex-direction: row; align-items: center; gap: 6px; } .chk input { width: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1.5px solid #e2d9f0; padding: 6px; text-align: left; vertical-align: top; }
+  th { background: var(--lilac); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🪪 Лицензийн менежер</h1>
+  <div class="card warn">
+    <b>⚠️ Энэ файлыг хэнд ч бүү өг, бүү илгээ.</b>
+    <span>Энэ файлд лиценз олгох нууц түлхүүр байгаа. Хэн нэгэнд очвол тэр хүн хүссэн хэмжээгээрээ лиценз үүсгэж чадна. Найдвартай газар (флаш, нууц хавтас) хадгалж, нөөц хуулбар авч үлдээрэй. Алдвал шинэ лиценз олгох боломжгүй болно.</span>
+  </div>
+  <form class="card" id="f">
+    <b>Шинэ лицензийн түлхүүр олгох</b>
+    <div class="grid">
+      <label>Лиценз эзэмшигч (хүн / байгууллага)<input id="n" required placeholder="ж: Б.Золцэцэг багш, 3-р цэцэрлэг"></label>
+      <label>Хүчинтэй хугацаа (хүртэл)<input id="e" type="date"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="noexp"> Хугацаагүй</label>
+    <div class="row"><button class="btn primary">🔑 Түлхүүр үүсгэх</button></div>
+    <label>Үүссэн түлхүүр (бүтнээр нь хуулж илгээнэ)<textarea id="out" rows="4" readonly></textarea></label>
+    <div class="row"><button type="button" class="btn" id="copy">📋 Хуулах</button><span class="muted" id="msg"></span></div>
+  </form>
+  <div class="card">
+    <b>Олгосон лицензүүд <span class="muted">(энэ хөтөч дээр хадгалагдсан жагсаалт)</span></b>
+    <div class="scroll"><table><thead><tr><th>Огноо</th><th>Эзэмшигч</th><th>Хугацаа</th><th>Дугаар</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+  </div>
+</main>
+<script>
+const SECRETS = /*__SECRETS__*/null;
+const $ = s => document.querySelector(s);
+const b64u = u8 => { let s = ''; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = 'kg-license-admin:issued';
+const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch { return []; } };
+function list() {
+  $('#list').innerHTML = load().map((x, i) => `<tr><td>${esc(x.at.slice(0, 10))}</td><td>${esc(x.n)}</td><td>${esc(x.e || 'Хугацаагүй')}</td><td>${esc(x.i)}</td>
+    <td><button class="btn small" data-i="${i}">📋</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Одоогоор алга</td></tr>';
+  document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => copy(load()[b.dataset.i].token));
+}
+async function copy(t) { try { await navigator.clipboard.writeText(t); $('#msg').textContent = '✅ Хуулагдлаа'; } catch { $('#out').value = t; $('#out').select(); $('#msg').textContent = 'Ctrl+C дарж хуулна уу'; } }
+$('#noexp').onchange = e => { $('#e').disabled = e.target.checked; };
+$('#f').onsubmit = async e => {
+  e.preventDefault();
+  const n = $('#n').value.trim(), exp = $('#noexp').checked ? '' : $('#e').value;
+  if (!$('#noexp').checked && !exp) { $('#msg').textContent = 'Хугацаа сонгох эсвэл «Хугацаагүй»-г чагтлана уу.'; return; }
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const payload = { v: 1, n, e: exp, i: id, o: SECRETS.owner, at: new Date().toISOString().slice(0, 10), k: SECRETS.dataKey };
+  const body = b64u(new TextEncoder().encode(JSON.stringify(payload)));
+  const key = await crypto.subtle.importKey('jwk', SECRETS.privateJwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(body)));
+  const token = `TSL1.${body}.${b64u(sig)}`;
+  $('#out').value = token; $('#msg').textContent = `✅ ${n} – лиценз ${id} үүслээ`;
+  const all = load(); all.unshift({ at: new Date().toISOString(), n, e: exp, i: id, token });
+  try { localStorage.setItem(LS, JSON.stringify(all)); } catch {}
+  list();
+};
+$('#copy').onclick = () => $('#out').value && copy($('#out').value);
+list();
+</script>
+</body>
+</html>
