@@ -34,6 +34,8 @@ def month_from_sample(s, g):
 superseded = json.loads((root / 'data' / 'superseded.json').read_text(encoding='utf-8'))
 # Хэрэглэгчийн хүсэлтээр хадгалсан хувилбарыг нь нөөцөлж, нэг удаа заавал шинэчлэх сарууд
 force = json.loads((root / 'data' / 'force-refresh.json').read_text(encoding='utf-8'))
+# Тодорхой алхмын агуулгыг шинэчлэх нөхөөс (хэрэглэгч засаагүй өдрүүдэд л хэрэглэнэ)
+patches = json.loads((root / 'data' / 'patches.json').read_text(encoding='utf-8'))
 
 for p in sorted((root / 'data').glob('month-*.json')):
     s = json.loads(p.read_text(encoding='utf-8'))
@@ -44,6 +46,9 @@ for p in sorted((root / 'data').glob('month-*.json')):
         if sup:
             mo['origin'] = p.stem
             mo['supersedes'] = sup
+        pt = patches.get(s['group'], {}).get(s['month'])
+        if pt:
+            mo['patch'] = pt
         rev = force.get(s['group'], {}).get(s['month'])
         if rev:
             mo['forceRev'] = rev

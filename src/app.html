@@ -517,6 +517,22 @@ function start(ORIGINAL) {
       const blank = cur && !written && !cur.readings?.length;
       if (!cur || (blank && (!om[k].draft || !cur.schedule?.some(s => s.code)))) g.monthly[k] = clone(om[k]);
     });
+    // Бусад шилжилтийн дараа: хэрэглэгчийн хадгалсан сард алхмын нөхөөс хэрэглэнэ
+    Object.keys(om).forEach(k => {
+      // Алхмын нөхөөс: хэрэглэгч тухайн алхмыг засаагүй (хуучин агуулгатай) өдрүүдэд шинэ агуулгыг тавина
+      const pt = om[k].patch, cur = g.monthly[k];
+      if (pt && cur && !(cur.patched || []).includes(pt.rev)) {
+        let done = 0, kept = 0;
+        Object.entries(pt.old).forEach(([date, oldHash]) => {
+          const ca = cur.acts?.[date], st = ca?.steps?.[pt.idx], ns = om[k].acts?.[date]?.steps?.[pt.idx];
+          if (!st || !ns) return;
+          if (fnv(st.teacher + '\u0001' + st.learner) === oldHash) { st.teacher = ns.teacher; st.learner = ns.learner; done++; }
+          else if (st.teacher !== ns.teacher || st.learner !== ns.learner) kept++;
+        });
+        cur.patched = [...(cur.patched || []), pt.rev];
+        if (done || kept) cur.patchNote = { done, kept };
+      }
+    });
   });
   if (!MONTHS.includes(ui.month)) {
     const cm = String(new Date().getMonth() + 1).padStart(2, '0');
@@ -945,6 +961,8 @@ function start(ORIGINAL) {
         <button class="btn primary small" id="m-word">📄 Сарыг Word-оор</button></div>
       ${!mo.draft && origMonth(g, m)?.origin && mo.origin !== origMonth(g, m).origin ? `<div class="warn-box">📥 Энэ сарын Word файлын хувилбар системд ирсэн байна. Таны одоогийн хувилбар (засвар орсон ноорог) түүнээс өөр.
         <button class="btn small primary" id="m-useorig2">Ирсэн хувилбараар солих</button> <button class="btn small" id="m-keep">Одоогийнхоо үлдээх</button></div>` : ''}
+      ${mo.patchNote ? `<div class="warn-box">🧸 «Чөлөөт тоглоом»-ын хэсгийг шинэ (Шимт тоглоом) агуулгаар ${mo.patchNote.done} өдөрт шинэчиллээ.${mo.patchNote.kept ? ` Та өөрөө засварласан ${mo.patchNote.kept} өдрийг хэвээр үлдээлээ (шинэ агуулгыг авах бол Шүүлт хэсгийн «↺ Ирсэн хувилбар руу буцаах»).` : ''}
+        <button class="btn small primary" id="m-okpatch">Ойлголоо</button></div>` : ''}
       ${mo.refreshed ? `<div class="warn-box">🔄 Энэ сарыг таны илгээсэн Word файлын хувилбараар шинэчиллээ. Өмнөх хувилбар тань нөөцөд хадгалагдсан.
         <button class="btn small" id="m-restore">Өмнөх хувилбараа сэргээх</button> <button class="btn small primary" id="m-okref">Ойлголоо</button></div>` : ''}
       ${mo.draft ? `<div class="warn-box">📝 <b>Ноорог:</b> энэ сарын Word файл ирээгүй тул шүүлт, хуваарийг жилийн төлөвлөгөөнөөс автоматаар үүсгэсэн. Амралтын өдрүүдийг шалгаж, үйл ажиллагаа, чанга уншлагыг бөглөнө үү. <button class="btn small" id="m-undraft">Ноорог тэмдгийг арилгах</button>
@@ -954,6 +972,7 @@ function start(ORIGINAL) {
     $('#content').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { ui.mtab = b.dataset.t; render(); });
     $('#m-print').onclick = printMonth; $('#m-word').onclick = exportMonthWord;
     if (mo.draft) $('#m-undraft').onclick = () => { delete mo.draft; save(); render(); };
+    if (mo.patchNote) $('#m-okpatch').onclick = () => { delete mo.patchNote; save(); render(); };
     if (mo.refreshed) {
       $('#m-okref').onclick = () => { delete mo.refreshed; save(); render(); };
       $('#m-restore').onclick = () => {
