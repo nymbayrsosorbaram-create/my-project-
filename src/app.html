@@ -961,7 +961,7 @@ function start(ORIGINAL) {
         <button class="btn primary small" id="m-word">📄 Сарыг Word-оор</button></div>
       ${!mo.draft && origMonth(g, m)?.origin && mo.origin !== origMonth(g, m).origin ? `<div class="warn-box">📥 Энэ сарын Word файлын хувилбар системд ирсэн байна. Таны одоогийн хувилбар (засвар орсон ноорог) түүнээс өөр.
         <button class="btn small primary" id="m-useorig2">Ирсэн хувилбараар солих</button> <button class="btn small" id="m-keep">Одоогийнхоо үлдээх</button></div>` : ''}
-      ${mo.patchNote ? `<div class="warn-box">🧸 «Чөлөөт тоглоом»-ын хэсгийг шинэ (Шимт тоглоом) агуулгаар ${mo.patchNote.done} өдөрт шинэчиллээ.${mo.patchNote.kept ? ` Та өөрөө засварласан ${mo.patchNote.kept} өдрийг хэвээр үлдээлээ (шинэ агуулгыг авах бол Шүүлт хэсгийн «↺ Ирсэн хувилбар руу буцаах»).` : ''}
+      ${mo.patchNote ? `<div class="warn-box">🧸 ${mo.patchNote.done ? `«Чөлөөт тоглоом»-ын хэсгийг шинэ (Шимт тоглоом) агуулгаар ${mo.patchNote.done} өдөрт шинэчиллээ.` : '«Чөлөөт тоглоом»-ын шинэ (Шимт тоглоом) агуулга ирсэн.'}${mo.patchNote.kept ? ` Та өөрөө засварласан ${mo.patchNote.kept} өдрийг хэвээр үлдээлээ (шинэ агуулгыг авах бол Шүүлт хэсгийн «↺ Ирсэн хувилбар руу буцаах»).` : ''}
         <button class="btn small primary" id="m-okpatch">Ойлголоо</button></div>` : ''}
       ${mo.refreshed ? `<div class="warn-box">🔄 Энэ сарыг таны илгээсэн Word файлын хувилбараар шинэчиллээ. Өмнөх хувилбар тань нөөцөд хадгалагдсан.
         <button class="btn small" id="m-restore">Өмнөх хувилбараа сэргээх</button> <button class="btn small primary" id="m-okref">Ойлголоо</button></div>` : ''}
