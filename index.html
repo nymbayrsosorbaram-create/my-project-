@@ -9,12 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: a warm, tidy teacher's tool
-   IDEA the kindergarten development record book, levels stamped in four colours
-   PICTURE group × domain heat grid of current levels, then stacked level bars per domain
-   COLOUR white ground, plum ink, sunflower top band, levels coral / amber / green / blue
+   IDEA the kindergarten development record book, each criterion stamped in one of three colours
+   PICTURE group × scope grid of achievement, then stacked bars per scope for the chosen group
+   COLOUR white ground, plum ink, sunflower top band, ratings coral / amber / green
    TYPE Nunito 900 for titles, Nunito for text
-   LAYOUT sun band with title + figures, heat grid full width, group detail in two columns; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15161d);--ink:light-dark(#1f1d33,#f1eff8);--mut:light-dark(#625f76,#aaa7bc);--line:light-dark(#e7e4ef,#2d2e3b);--card:light-dark(#faf8fd,#1c1d27);--sun:light-dark(#ffd34e,#3b300d);--acc:light-dark(#5b3fd0,#b09dff);--l1:#ec6a58;--l2:#f0ad2e;--l3:#3fae73;--l4:#3b78d8}
+   LAYOUT sun band with title + figures, grid full width, group detail in two columns; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15161d);--ink:light-dark(#1f1d33,#f1eff8);--mut:light-dark(#625f76,#aaa7bc);--line:light-dark(#e7e4ef,#2d2e3b);--card:light-dark(#faf8fd,#1c1d27);--sun:light-dark(#ffd34e,#3b300d);--acc:light-dark(#5b3fd0,#b09dff);--r1:#ec6a58;--r2:#f0ad2e;--r3:#3fae73}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -27,7 +27,7 @@ h3{font-size:18px;font-weight:800}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
 .top{background:var(--sun);padding-block:22px 18px}
 .toprow{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
-.lead{margin:8px 0 0;font-size:17px;max-width:62ch}
+.lead{margin:8px 0 0;font-size:17px;max-width:64ch}
 .kpis{display:grid;grid-template-columns:repeat(4,auto);gap:4px 26px}
 .kpi b{display:block;font-size:clamp(26px,3.4vw,36px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 .kpi span{font-size:13px;font-weight:700}
@@ -40,7 +40,7 @@ select,input,textarea{background:var(--bg);border:1.5px solid color-mix(in srgb,
 textarea{width:100%;min-height:90px}
 button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:800;background:var(--ink);color:var(--bg)}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent)}
-button.warn{background:var(--l1);color:#fff}
+button.warn{background:var(--r1);color:#fff}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 main{padding-block:26px 60px}
 .sec{margin-bottom:36px}
@@ -51,49 +51,51 @@ main{padding-block:26px 60px}
 table{border-collapse:collapse;width:100%}
 th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line)}
 th{font-size:13px;font-weight:800;color:var(--mut);vertical-align:bottom}
-.heat td.c{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;border:3px solid var(--bg);border-radius:10px;min-width:62px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heat td.c{text-align:center;font-weight:900;font-variant-numeric:tabular-nums;border:3px solid var(--bg);border-radius:10px;min-width:70px;font-size:18px}
+.heat td.c small{display:block;font-size:12px;font-weight:700}
 .heat tr.all td{font-weight:900;border-top:2px solid var(--ink)}
 .rowbtn{background:none;color:var(--ink);padding:4px 0;min-height:0;text-align:left;font-weight:800}
 .rowbtn small{display:block;font-weight:600;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px}
 .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.bar{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr) 3.2em 3.6em;gap:10px;align-items:center;padding:7px 0}
-.stk{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar{display:grid;grid-template-columns:minmax(6em,8em) minmax(0,1fr) 3.4em 4em;gap:10px;align-items:center;padding:8px 0}
+.stk{display:flex;height:24px;border-radius:6px;overflow:hidden;background:var(--line)}
 .stk i{display:block;height:100%}
 .num{font-weight:900;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.up{color:var(--l3)}.dn{color:var(--l1)}
+.up{color:var(--r3)}.dn{color:var(--r1)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:700}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
-.dot{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;font-weight:900;font-size:14px;color:#1f1d33}
-.lv{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:800;color:#1f1d33;white-space:nowrap}
-.att li{margin-bottom:8px}
-ul{padding-left:20px;margin:8px 0}
-.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#1f1d33;white-space:nowrap}
+.crl{padding:0;margin:0;list-style:none}
+.crl li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.crl .no{font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.rb{display:flex;gap:6px;flex-wrap:wrap}
+.rb button{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:6px 10px;min-height:40px;font-size:14px}
+.rb button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#1f1d33}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px;align-items:end}
 label{font-size:14px;font-weight:800;display:grid;gap:4px}
-.krow{display:grid;grid-template-columns:minmax(9em,13em) auto minmax(0,1fr);gap:10px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.lvb{display:flex;gap:6px}
-.lvb button{width:44px;padding:0;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
-.lvb button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#1f1d33}
-.log li{list-style:none;display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
-.log{padding:0}
-.log .x{padding:4px 10px;min-height:36px}
-.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;height:20px}
-.meter i{border-radius:4px;background:var(--line)}
-.dom{display:grid;grid-template-columns:minmax(9em,15em) minmax(6em,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border-radius:0;background:transparent;color:var(--ink);padding:8px 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scope{margin:20px 0 4px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--acc)}
 .gcard{margin-bottom:18px}
-.grow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-bottom:12px}
+.grow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) auto;gap:10px;align-items:end;margin-bottom:12px}
 .kline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,12em) auto;gap:8px;margin-bottom:8px}
 .add{display:flex;gap:8px;flex-wrap:wrap}.add input{flex:1}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:700;z-index:9;max-width:calc(100% - 32px)}
 .toast button{background:var(--sun);color:#1f1d33;min-height:36px;padding:4px 12px}
 .st{font-size:13px;font-weight:700}
 .empty{padding:24px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:14px}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,auto)}}
-@media(max-width:600px){.bh{display:none}table{font-size:13px}th,td{padding:6px 4px}.form,.grow{grid-template-columns:minmax(0,1fr)}.krow{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 3em 3.4em}.bar .stk{grid-column:1/-1;grid-row:2}.dom{grid-template-columns:minmax(0,1fr) auto}.dom .meter{grid-column:1/-1}.kline{grid-template-columns:minmax(0,1fr) auto}.kline select{grid-column:1/-1;grid-row:2}.heat td.c{min-width:40px}}
-@media(prefers-reduced-motion:no-preference){.stk i{transition:width .4s}}
+.nav2{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:860px){.two,.half{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,auto)}.form{grid-template-columns:repeat(2,minmax(0,1fr))}.grow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.form,.grow{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 3.2em 3.6em}.bar .stk{grid-column:1/-1;grid-row:2}.bh{display:none}.crl li{grid-template-columns:2em minmax(0,1fr)}.crl .rb{grid-column:2}.kline{grid-template-columns:minmax(0,1fr) auto}.kline select{grid-column:1/-1;grid-row:2}.heat td.c{min-width:48px;font-size:15px}}
+@media(prefers-reduced-motion:no-preference){.stk i,.prog i{transition:width .4s}}
 </style>
 </head>
 <body>
@@ -104,12 +106,12 @@ label{font-size:14px;font-weight:800;display:grid;gap:4px}
   </div>
   <nav aria-label="Хэсгүүд">
     <a href="#toim" data-tab="toim">Тойм</a>
-    <a href="#bichih" data-tab="bichih">Ажиглалт бичих</a>
+    <a href="#unelgee" data-tab="unelgee">Үнэлгээ хийх</a>
     <a href="#huuhed" data-tab="huuhed">Хүүхэд</a>
     <a href="#tohirgoo" data-tab="tohirgoo">Бүлэг, өгөгдөл</a>
     <span class="sp"></span>
-    <label class="small" style="display:flex;gap:8px;align-items:center">Хугацаа
-      <select id="per"><option value="year">Энэ хичээлийн жил</option><option value="30">Сүүлийн 30 хоног</option><option value="all">Бүх хугацаа</option></select></label>
+    <label class="small" style="display:flex;gap:8px;align-items:center">Үнэлгээ
+      <select id="per"><option value="g">Гарааны</option><option value="y">Явцын</option><option value="e">Эцсийн</option></select></label>
   </nav>
 </div></header>
 <main class="wrap" id="app"></main>
@@ -117,50 +119,49 @@ label{font-size:14px;font-weight:800;display:grid;gap:4px}
 <script>
 {
 const T0=document.documentElement.outerHTML;
-const D=[{id:'hod',s:'Хөдөлгөөн',n:'Хөдөлгөөн, эрүүл мэнд'},{id:'hel',s:'Хэл яриа',n:'Хэл яриа, харилцаа'},{id:'tan',s:'Танин мэдэхүй',n:'Танин мэдэхүй, математик'},{id:'orc',s:'Орчин',n:'Байгаль, нийгмийн орчин'},{id:'nii',s:'Нийгэмшихүй',n:'Нийгэмшихүй, сэтгэл хөдлөл'},{id:'url',s:'Урлаг',n:'Дүрслэх урлаг, бүтээлч сэтгэлгээ'},{id:'hog',s:'Хөгжим',n:'Хөгжим, бүжиг'}];
-const L=['','Эхлэх шат','Хөгжиж буй','Эзэмшсэн','Ахисан'];
-const C=['','var(--l1)','var(--l2)','var(--l3)','var(--l4)'];
+const CR={"1":[["m","Чанаж болгоогүй хүнсийг идэж болохгүйг мэддэг."],["m","Хүрээлэн байгаа орчноос болгоомжлох зүйлсийг таньдаг."],["m","Зурагт номоос танил эд юмсыг нэрлэдэг."],["m","Орчныхоо ургамал, амьтнаас заримыг нь нэрлэдэг."],["m","Цаг агаарын үзэгдлийг таньж нэрлэдэг."],["m","Өөрийн нэр, нас, биеийн эрхтнээ нэрлэдэг."],["m","Үндэсний хувцас (дээл, гутал, малгай)-ыг нэрлэдэг."],["m","Үндсэн гурван өнгийг нэрлэдэг."],["m","Тоглоом, юмсын заасан байршил (дээр, доор)-ыг нэрлэдэг."],["m","Болно, болохгүйг ойлгодог."],["m","Бусдын нүүрний хувирал, гарын дохио, дуу авиа, үгээр илэрхийлсэн харилцааг ойлгодог."],["c","1-2 саадыг сүлжиж алхдаг (10 метр зайд)."],["c","Хоорондоо 20 см зайтай байрлуулсан зураасны дундуур шулуун чиглэлээр гүйдэг."],["c","20 см зайтай зураасны хооронд дөрвөн хөллөж мөлхдөг."],["c","Хоёр хөл дээрээ үсэрч буудаг."],["c","Тоглоом, юмс (бөмбөг, базсан цаас гэх мэт)-ыг тодорхой чиглэлд (урагш, дээш гэх мэт) шидэж дамжуулдаг."],["c","Гар, нүүр, шүдээ угаах, хоолой амаа зайлах үйлийг бусдын дэмжлэгтэйгээр хийж чаддаг."],["c","Хоолны хэрэгслийг зориулалтын дагуу хэрэглэдэг."],["c","Бусдын яриаг сонсож ойлгоод, үг, үйлдэл, дохио зангаагаар харилцдаг."],["c","Энгийн өгүүлбэрийг дуурайн хэлдэг."],["c","Авиа, үгийг сонсоод давтан хэлдэг."],["c","Ярилцах болон тоглох явцад асуулт асуухыг оролддог."],["c","3 хүртэлх тоглоом, юмсыг тоолдог."],["c","Том, жижгийг ялгадаг."],["c","Юмсыг нэг ижил шинжээр нь ангилдаг."],["c","Харандаагаар мөр, зураас гаргадаг."],["c","Бусдын үйлийг ажиглаж дуурайдаг."],["c","Бэлдэц дүрс ашиглан бусдын дэмжлэгтэй наамал хийдэг."],["c","Хэв ашиглан хэлбэр гаргадаг."],["c","Тоглоом, эд юмсыг бусдын дэмжлэгтэй өрдөг."],["c","Өөрийн хэрэгцээ, биеийн зарим мэдрэмжээ нүүрний хувирал, биеийн хөдөлгөөн, үгээр илэрхийлдэг."],["c","Хүн, амьтны дуу авиаг сонсоод ялгадаг."],["c","Дуу, хөгжмийн хэмнэлийг хөдөлгөөн (алга таших, өвдөг цохих гэх мэт)-өөр илэрхийлдэг."],["t","Бусдын бүтээлийг ажиглаж сонирхдог."],["t","Хогийг хогийн саванд хийдэг."],["t","Өөр хэн нэгэн аргадах (уурлаж тавгүйтсэн, уйлсан үед)-д тайвширдаг."],["t","Хэрэглэсэн эд зүйл, тоглоомоо хураадаг."]],"2":[["m","Гэмтэж болзошгүй үйлдлийг ойлгодог."],["m","Хоорондоо хамааралтай хоёр юмыг таньдаг."],["m","Орчиндоо байгаа зурган тэмдэглэгээ (гэрлэн дохио, гарц, ангид баримтлах дүрмийг харуулсан зураг гэх мэт)-г ойлгодог."],["m","Таван хошуу мал, гэрийн тэжээмэл амьтны үр төлийг нэрлэдэг."],["m","Үндэсний баяр ёслолын зарим үйл (золгох, бөх барилдах гэх мэт)-ийг нэрлэдэг."],["m","Дараалан байрлуулсан тоглоом, дүрс, юмсыг ажиглаж, зүй тогтлыг тайлбарладаг."],["m","Тоглоом, юмсын байршил (дотор, гадна)-ыг нэрлэдэг."],["m","Уран зураг, баримлын бүтээлд юу дүрсэлснийг нэрлэдэг."],["c","Сэтгэл хөдлөлөө үг, эсвэл үйлдлээр илэрхийлдэг."],["c","Өөрийн хийх дуртай болон дургүй зүйлсээ илэрхийлдэг."],["c","Алхалтын үед гарын хөдөлгөөнийг өөрчилж (гараа алдлах, өргөх гэх мэт) гүйцэтгэдэг."],["c","Хоорондоо 15 см зайтай байрлуулсан зураасны дундуур шулуун чиглэлээр гүйдэг."],["c","Зааврын дагуу 2-3 саадыг сүлжиж мөлхдөг (10 метр зайд)."],["c","Хоёр хөл дээрээ 5 хүртэлх зураас дээгүүр давж үсэрдэг."],["c","0.5-1 метр зайнаас шидсэн тоглоом, бөмбөг, эд юмсыг барьж авдаг."],["c","Зааврын дагуу өдөр тутмын хувийн ариун цэвэр сахих үйл (гар, нүүр, ам угаах)-ийг бие даан гүйцэтгэдэг."],["c","Жимс, хүнсний ногоог насанд хүрэгчдийн тусламжтай угаадаг."],["c","3-4 үгтэй өгүүлбэрийг давтаж хэлдэг."],["c","Сургалт, үйл ажиллагаанд оролцох, хамтдаа тоглох явцад асуулт асуудаг."],["c","Яриандаа өнгө, хэмжээ, тоо ширхэг заасан үгсийг хэрэглэдэг."],["c","5 хүртэл тоглоом, юмсыг тоолдог."],["c","Олон ба цөөн тооны тоглоом, юмсыг зааж хэлдэг."],["c","3 хүртэлх тооны юмсыг уртаар нь харьцуулдаг."],["c","Тоглоомыг 2 ижил шинж (өнгө, дүрс, хэмжээ гэх мэт)-ээр нь ангилдаг."],["c","Байгалийн үзэгдлийг ажиглаж, санаа бодлоо илэрхийлдэг."],["c","Өөрийн болон гэр бүлийн гишүүдийн талаар ярьдаг."],["c","Хялбар, ойлгомжтой заавар, дүрмийг ойлгож тайлбарладаг."],["c","Өөрийн дуртай зүйлээ зурж (зураас, толбо, дардас гэх мэт) дүрсэлдэг."],["c","Баримлын шавраар хоёр хэсгээс бүтсэн зүйлийг бие даан барьдаг."],["c","Бэлдэц дүрс ашиглан багшийн заавраар наамал хийдэг."],["c","Тоглоом, эд юмс (блокон тоглоом, шагай, савх гэх мэт)-ыг бие даан бүтээл хийж, тайлбарладаг."],["c","Байгаль, эд юмсын дуу чимээг сонсоод ялгадаг."],["c","Тоглоом, хэрэглэгдэхүүн ашиглан аялгуунд тохируулж жигд хэмнэлээр дуугаргадаг."],["c","Хэмнэл, аянд тохирсон хөдөлгөөн хийдэг."],["c","Үлгэр, зохиолын танил дүрд тоглодог."],["t","Хооллож дууссаны дараа хоолны хэрэгслийг хураадаг."],["t","Бусдад өөрийн санаачилгаар тусалдаг."],["t","Бусадтай хамтран үйл ажиллагаанд оролцдог."],["t","Энгийн заавар, дүрэм (ус хэмнэх, хогийг ангилж хаях гэх мэт)-ийг биелүүлдэг."],["t","Тасалгааны ургамлын тоосыг арчиж, усалдаг."],["t","Дууг бусадтай хамтран дуулдаг."]],"3":[["m","Эрүүл мэндэд тустай хоол, хүнсийг нэрлэдэг."],["m","Өөрийн болон бусдын биеийн хүрч болох, болохгүй хэсгийг мэддэг."],["m","Ухаалаг төхөөрөмжийг зохистой хэрэглэхийг мэддэг."],["m","Сэтгэл хөдлөл илэрхийлсэн 2-3 зургаас таатай, таагүй байгааг тайлбарладаг."],["m","Тайвшрахад туслах аргуудыг мэддэг."],["m","Хоёр зүйлийн хоорондын хамаарлыг тайлбарладаг."],["m","10 хүртэл цээжээр тоолдог."],["m","Чиглэл заасан үгсийн утгыг ойлгодог."],["m","Гэр бүлийн гишүүдийг нэрлэж, ажил мэргэжлийг нь хэлдэг."],["c","Вандан сандал дээр тэнцвэрээ хадгалан алхдаг (Вандан сандлын өндөр нь 25 см, өргөн нь 20 см байна)."],["c","5-6 саадыг сүлжиж гүйдэг (10 метр зайд)."],["c","Өвдөг, тохойгоор 3-4 нуман доогуур мөлхдөг."],["c","10-15 см өндөрт байрлуулсан зүйлд үсэрч хүрдэг."],["c","Бөмбөгийг 1-1.5 метр зайд бие бие рүүгээ газарт ойлгон дамжуулдаг."],["c","Бусдын сануулгаар ариун цэврийг сахих үйлүүдийг бие даан гүйцэтгэдэг."],["c","Анхааруулах тэмдэг, тэмдэглэгээ нь ямар аюул, эрсдэл байгааг анхааруулсныг тайлбарладаг."],["c","Өөрийн хэрэгцээ, чадах, чадахгүй, дуртай, дургүй зүйлсээ ярьдаг."],["c","Хийж болох, болохгүй үйлдлийн учир шалтгааныг тайлбарладаг."],["c","Үгийг сонсоод, урт ба богино авианы дуудлагыг ялган дуурайдаг."],["c","Тоглоом, юмсын 2-3 онцлог шинжийг тоочиж ярьдаг."],["c","Юмсын учир шалтгааныг өөрийн ойлгосноор тайлбарладаг."],["c","Ном, үлгэр, зохиолын гол санааг ойлгож, үйл явдлыг тайлбарладаг."],["c","5 хүртэлх тооны юмсыг оноож тоолдог."],["c","Дараалан байрлуулсан тоглоом, дүрс, юмсыг ажиглаж, зүй тогтлыг үргэлжлүүлдэг."],["c","Юмсыг хэмжээ (урт, хүнд)-гээр нь харьцуулдаг."],["c","Өглөө, өдөр, орой хийдэг үйл явдлыг харуулсан 4 зургийг зөв дараалалд оруулдаг."],["c","Тоглоом, эд юмсыг нэг шинжээр нь 4 хүртэлх хэсэгт ангилдаг."],["c","Дугуй, дөрвөлжин, гурвалжин дүрсийг ялган нэрлэдэг."],["c","Дүрс ба биетийг ялгадаг."],["c","Зурган зааварчилгааг ойлгож тайлбарладаг."],["c","Амьтдын амьдрах орчныг ялгадаг."],["c","Цаг агаарын байдалд тохируулан хувцаслаж, үйл ажиллагаанд оролцдог."],["c","Зураг бүтээлээ толбо, дардсаар чимэглэдэг."],["c","Хүн, амьтан, эд юмсыг өөрийн төсөөллөөр зохиомжлон барьдаг (баримлын шавар, элс, гурилан зуурмаг гэх мэт)."],["c","Биет наамал урладаг."],["c","Өрж байгуулдаг, эвлүүлж, угсардаг тоглоом, савх, харандаа (байшин, барилга, гудамж талбай, тээврийн хэрэгсэл гэх мэт)-гаар зохион бүтээдэг."],["c","Дууг ая хэмнэлийн дагуу дуулдаг."],["c","Хэмнэлийн өөрчлөлтийг мэдэрч, хөгжмийн энгийн зэмсгээр тоглодог."],["c","Ая, хэмнэл солигдоход хөдөлгөөнөө тохируулдаг."],["c","Үлгэр зохиолын дүрээс сонгон онцлог шинжийг илэрхийлдэг."],["t","Бусдын сэтгэлийн хөдөлгөөн өөр, өөр байдгийг мэдэн зохицож харилцдаг."],["t","Бусадтай тоглоом, наадгай, эд зүйлсээ хуваалцан хамтарч тоглодог."],["t","Өдөр тутмын үйл ажиллагаанд бие даан оролцдог."],["t","Харилцан ярианд идэвх санаачилга (тодруулах асуулт асуух, хариу өгөх, санаагаа илэрхийлэх)-тай оролцдог."],["t","Тасалгааны ургамлыг арчлахад оролцдог."],["t","Үндэсний тоглоом, наадгайгаар тоглодог (шагай, хөлөгт тоглоом зэрэг)."]],"4":[["m","Аюултай нөхцөлд (галаас хол байх, шатаар болгоомжтой явах гэх мэт) юу хийхийг мэддэг."],["m","Хүмүүсийн хоорондын харилцаа хэрхэн өрнөж байгааг ойлгодог."],["m","20 хүртэл цээжээр тоолдог."],["m","Долоо хоногийн гарагийг дарааллаар нь нэрлэдэг."],["m","Тоглоом, юмсын ижил ба ялгаатай шинжийг нэрлэдэг."],["m","Ургамлын ургалтад хэрэгтэй зүйлийг нэрлэдэг."],["m","Улирлын онцлог хүмүүсийн амьдралд хэрхэн нөлөөлж байгааг тайлбарладаг."],["m","Уран зураг, уран баримлын бүтээлийг хайрлан хамгаалахыг мэддэг."],["c","Вандан сандал дээгүүр алхахдаа гарын хөдөлгөөн (гараа алдлах, өргөх гэх мэт)-ийг хослуулдаг."],["c","7-8 саадыг сүлжиж гүйдэг (10 метр зайд)."],["c","Вандан сандал дээр элгээр гулсаж мөлхдөг."],["c","30 см өндөртэй тавцан дээрээс техникийн дагуу үсэрч буудаг."],["c","1.5-2 метр зайд байгаа хүүхдэд бөмбөгийг газарт ойлгож өгөх, газарт ойлгож өгсөн бөмбөгийг барьж авдаг."],["c","Сургалт, үйл ажиллагааны явцад тодорхой үйл, үйлдлийг хийж чадах, чадахгүй шалтгаанаа тайлбарладаг."],["c","Өөрийн хэрэгцээгээ илэрхийлдэг."],["c","Гэр бүлийн гишүүдээ танилцуулж, ажил хөдөлмөрт нь хэрхэн тусалдаг талаар тайлбарлан ярьдаг."],["c","Тайвшрахад туслах аргуудыг багшийн тусламжтай хэрэглэдэг."],["c","Нэрлэсэн үгийн эхэнд ба төгсгөлд орсон авиаг ялгадаг."],["c","Ном болон үлгэр, зохиол, болсон үйл явдлыг дэс дараатай тайлбарладаг."],["c","Үлгэр зохиолын төгсгөлийг өөрийн төсөөллөөр үргэлжлүүлэн зохиож ярьдаг."],["c","Өөрийн нэрийн дармал үсгийг дагуулж бичдэг."],["c","Ном болон үлгэр, зохиол, болсон үйл явдлыг дэс дараатай тайлбарладаг."],["c","10 хүртэлх эд юмсыг оноож тоолдог."],["c","Өгөгдсөн тооноос 20 дотор нэгээр нэмэгдүүлж, хорогдуулж тоолдог."],["c","10 хүртэлх тооны дарааллаас орхигдсон 1-2 тоог олдог."],["c","Нэг юмсын байрлалаар нөгөө юмсын байрлалыг тодорхойлдог."],["c","Юмсын хэмжээ (урт, хүнд, багтаамж)-гээр нь таамаглан харьцуулдаг."],["c","Юмсыг шинж чанараар нь бүлэглэн учрыг тайлбарладаг."],["c","Сэдвийн хүрээнд үйл явдал (байгалийн үзэгдэл, үлгэр гэх мэт)-ыг бүтээлчээр зохиомжлон зурдаг."],["c","Баримлын шавар, байгалийн материал зэргээр сэдэвт баримал барьдаг."],["c","Өгөгдсөн сэдвийн хүрээнд наамал хийдэг."],["c","Эд зүйлсээр юмсыг зохиомжлон бүтээж, дүрслэлийг баяжуулдаг."],["c","Хөгжмийн энгийн зэмсгийг дуугаралтаар нь ялгаж нэрлэдэг"],["c","Гарын дохионы дагуу дууны өндөрлөг, хурдыг зохицуулан дуулдаг."],["c","Хөгжмийн энгийн зэмсгээр аялгууны хэмнэлд нийцүүлэн хөгжимддөг."],["c","Хөгжмийн аялгуунд нийцсэн хөдөлгөөн хийдэг."],["t","Хувийн ариун цэвэр сахихын ач холбогдлыг ойлгож, тогтмол дагаж мөрддөг."],["t","Хоол хүнс, зууш бэлтгэхэд өөрийн хэмжээнд оролцож тусалдаг."],["t","Бохирдсон хоолны хэрэгслийг насанд хүрэгчидтэй хамтран цэвэрлэдэг."],["t","Ухаалаг төхөөрөмжийг хэрэглэх үедээ бусдын заавар, дүрмийг мөрддөг."],["t","Тоглоомын дүрэм баримтлан хамтран тоглодог."],["t","Гэр бүл, цэцэрлэг, анги, олон нийтийн газарт тогтсон дүрмийг баримталдаг."],["t","Өөрийнх нь үйлдэл бусдын сэтгэлийн хөдөлгөөнд нөлөөлж буйг мэдэж зохицон харилцдаг."],["t","Харилцан ярианд идэвх санаачилга (асуулт асуух гэх мэт)-тай оролцдог."],["t","Амьтдыг хайрлан хамгаалдаг."],["t","Бусдын сонирхол, ялгаатай байдалд хүндэтгэлтэй ханддаг."],["t","Орчиндоо хариуцлагатай байж, хог ангилж, байгаль бохирдуулахгүй байх үйлийг хийдэг."],["t","Үндэсний соёл, зан заншлын зарим үйлийг бие даан болон найз нөхөдтэйгээ хамтран хийдэг."],["t","Дүрийн зан чанарын талаар харилцан ярилцдаг."]]};
+const SC={m:'Мэдлэг',c:'Чадвар',t:'Төлөвшил'};
+const RN=['','Дэмжлэг хэрэгтэй','Хөгжиж буй','Хүрсэн'];
+const RL=['','Дэмжлэгтэй ч гүйцэтгэж чадахгүй','Дэмжлэгтэйгээр гүйцэтгэдэг','Бие даан гүйцэтгэдэг'];
+const RC=['','var(--r1)','var(--r2)','var(--r3)'];
+const PN={g:'Гарааны',y:'Явцын',e:'Эцсийн'};
+const ROM=['','I','II','III','IV'];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=()=>ymd(new Date());
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const uid=()=>Math.random().toString(36).slice(2,10);
-const fmtD=s=>s.split('-').join('.');
-const f1=v=>v==null?'–':v.toFixed(1);
-const tint=v=>v==null?'var(--card)':`color-mix(in srgb,${C[Math.min(4,Math.max(1,Math.round(v)))]} 48%,var(--bg))`;
+const pc=v=>v==null?'–':Math.round(v*100)+'%';
+const tint=v=>v==null?'var(--card)':`color-mix(in srgb,${v>=.7?RC[3]:v>=.45?RC[2]:RC[1]} 45%,var(--bg))`;
 
 function sample(){
-  let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
-  const G=[['g1','Бага бүлэг','3–4 нас','Б. Сарантуяа'],['g2','Дунд бүлэг','4–5 нас','Д. Оюунчимэг'],['g3','Ахлах бүлэг','5–6 нас','Г. Энхжаргал']];
-  const N=['Тэмүүлэн','Анужин','Билгүүн','Хулан','Эрхэс','Мишээл','Ганзориг','Нандин-Эрдэнэ','Тэмүүжин','Сарнай','Энхбаяр','Номин','Батцогт','Ану','Мөнх-Очир','Сондор','Хонгорзул','Төгөлдөр','Марал','Баясгалан','Солонго'];
-  const NT={hod:['Нэг хөл дээрээ 5 секунд тэнцвэрээ хадгалсан','Бөмбөг шидэж барихдаа хоёр гараа зохицуулсан'],hel:['Зурагт ном үзээд 3–4 өгүүлбэрээр ярьсан','Үгийн эхний авиаг ялгаж хэлсэн','Олны өмнө ярихаас ичиж байна'],tan:['10 хүртэл тоолж, зүйлтэй харгалзуулсан','Дүрсийг хэлбэрээр нь ангилсан'],orc:['Улирлын өөрчлөлтийг өөрийн үгээр тайлбарласан','Ургамал услах үүргээ хариуцлагатай гүйцэтгэсэн'],nii:['Тоглоомоо ээлжлэн хуваалцсан','Найзыгаа гомдсон үед тайвшруулсан','Бүлгийн тоглоомд нэгдэхдээ эргэлзэж байна'],url:['Өнгө сонгож, бүтэн дүрс зурсан','Шавраар баримал хийж, нэр өгсөн'],hog:['Хэмнэлийг алгаар тогшиж давтсан','Дууны үгийг цээжээр дуулсан']};
-  const groups=G.map(([id,name,age,teacher])=>({id,name,age,teacher}));
-  const kids=N.map((name,i)=>({id:'k'+i,name,gid:G[Math.floor(i/7)][0]}));
-  const dates=['2026-09-24','2026-10-28','2026-11-27'],obs=[];
-  kids.forEach((k,i)=>{const gi=Math.floor(i/7);D.forEach(d=>{
-    let b=1+Math.floor(r()*2)+(gi===2&&r()>.5?1:0);if(d.id==='hel'&&gi<2&&r()<.5)b=1;
-    dates.forEach((date,j)=>{if(j&&r()<(d.id==='hel'?.3:.5))b=Math.min(4,b+1);
-      const a=NT[d.id];obs.push({id:uid(),kid:k.id,date,dom:d.id,lvl:b,note:j===2&&r()<.35?a[Math.floor(r()*a.length)]:''})})})});
-  return{groups,kids,obs,sample:true};
+  let s=23;const r=()=>(s=s*16807%2147483647)/2147483647;
+  const G=[['g1','Бага бүлэг',1,'2–3 нас','Б. Сарантуяа'],['g2','Дунд бүлэг',2,'3–4 нас','Д. Оюунчимэг'],['g3','Ахлах бүлэг',3,'4–5 нас','Г. Энхжаргал'],['g4','Бэлтгэл бүлэг',4,'5–6 нас','Ц. Мөнхзул']];
+  const N=['Тэмүүлэн','Анужин','Билгүүн','Хулан','Эрхэс','Мишээл','Ганзориг','Нандин-Эрдэнэ','Тэмүүжин','Сарнай','Энхбаяр','Номин','Батцогт','Ану','Мөнх-Очир','Сондор','Хонгорзул','Төгөлдөр','Марал','Баясгалан','Солонго','Итгэл','Наран','Отгон'];
+  const groups=G.map(([id,name,lvl,age,teacher])=>({id,name,lvl,age,teacher}));
+  const kids=N.map((name,i)=>({id:'k'+i,name,gid:G[Math.floor(i/6)][0]}));
+  const m={g:{}},n={g:{}};
+  kids.forEach((k,i)=>{if(i%6===5)return;const lvl=G[Math.floor(i/6)][2],ab=.35+r()*.5;const o={};
+    CR[lvl].forEach(([sc],j)=>{const b=ab-(sc==='t'?.12:0)-(sc==='m'&&lvl===1?.1:0);const x=r();o[j]=x<b?3:x<b+.3?2:1});m.g[k.id]=o});
+  n.g.k0='Шинэ орчинд хурдан дасаж, бусадтай идэвхтэй харилцсан. Үсрэлт, шидэлтийн дасгалд дэмжлэг хэрэгтэй.';
+  return{groups,kids,m,n,sample:true,v:2};
 }
 
 let S=null;
 try{S=JSON.parse($('#data').textContent)}catch(e){}
-if(!S){try{S=JSON.parse(localStorage.getItem('ajiglalt-v1')||'null')}catch(e){}}
-if(!S)S=sample();
-let ui={g:S.groups[0]?.id,kid:null,og:S.groups[0]?.id,od:D[0].id,date:today()};
-try{Object.assign(ui,JSON.parse(sessionStorage.getItem('ajiglalt-ui')||'{}'))}catch(e){}
-try{ui.per=ui.per||localStorage.getItem('ajiglalt-per')||'year'}catch(e){ui.per=ui.per||'year'}
-let draft={},undo=null,art=null,dl=null,timer=0,stTxt='',arm=null;
+if(!S){try{S=JSON.parse(localStorage.getItem('ajiglalt-v2')||'null')}catch(e){}}
+if(!S||S.v!==2)S=sample();
+let ui={g:S.groups[0]?.id,eg:S.groups[0]?.id,ek:null,ec:0,mode:'kid',kid:null,per:'g',sy:0};
+try{Object.assign(ui,JSON.parse(sessionStorage.getItem('ajiglalt-ui2')||'{}'))}catch(e){}
+let undo=null,art=null,dl=null,timer=0,stTxt='',arm=null;
 
-function keepUi(){try{sessionStorage.setItem('ajiglalt-ui',JSON.stringify(ui));localStorage.setItem('ajiglalt-per',ui.per)}catch(e){}}
+function keepUi(){ui.sy=scrollY;try{sessionStorage.setItem('ajiglalt-ui2',JSON.stringify(ui))}catch(e){}}
 function build(){return '<!DOCTYPE html>\n'+T0.replace(/<html[^>]*>/,'<html lang="mn">').replace(/(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+JSON.stringify(S).replace(/</g,'\\u003c')+b)}
 function setSt(t){stTxt=t;const e=$('#st');if(e)e.textContent=t}
 function save(){
-  try{localStorage.setItem('ajiglalt-v1',JSON.stringify(S))}catch(e){}
+  try{localStorage.setItem('ajiglalt-v2',JSON.stringify(S))}catch(e){}
   keepUi();
-  if(art){clearTimeout(timer);setSt('Хадгалж байна…');timer=setTimeout(async()=>{try{await art.publish(build());setSt('Хадгалсан')}catch(e){setSt(e&&e.code==='conflict'?'Өөр засвар түрүүлж хадгалагдлаа':'Зөвхөн үзэх эрхтэй тул хадгалагдсангүй')}},2000)}
+  if(art){clearTimeout(timer);setSt('Хадгалахыг хүлээж байна…');timer=setTimeout(async()=>{keepUi();try{await art.publish(build());setSt('Хадгалсан')}catch(e){setSt(e&&e.code==='conflict'?'Өөр засвар түрүүлж хадгалагдлаа':'Зөвхөн үзэх эрхтэй тул хадгалагдсангүй')}},4000)}
   else setSt('Энэ хөтөч дээр хадгалсан');
 }
 function toast(msg,canUndo){
@@ -169,176 +170,194 @@ function toast(msg,canUndo){
   t.innerHTML=`<span>${esc(msg)}</span>${canUndo?'<button data-act="undo">Буцаах</button>':''}`;
   document.body.append(t);setTimeout(()=>t.remove(),6000);
 }
-function snap(){undo=JSON.stringify(S)}
+const snap=()=>{undo=JSON.stringify(S)};
+const grp=id=>S.groups.find(g=>g.id===id);
+const kidsOf=gid=>S.kids.filter(k=>k.gid===gid);
+const crit=k=>CR[grp(k.gid)?.lvl]||[];
+const marks=(p,kid)=>S.m[p]?.[kid]||{};
 
-function since(){
-  const d=new Date();
-  if(ui.per==='all')return '';
-  if(ui.per==='30'){d.setDate(d.getDate()-30);return ymd(d)}
-  return (d.getMonth()>=8?d.getFullYear():d.getFullYear()-1)+'-09-01';
+/* tally ratings for a set of kids in one period, optionally one scope */
+function tally(ks,p,sc){
+  const c=[0,0,0,0];let tot=0;
+  for(const k of ks){const cr=crit(k),mk=marks(p,k.id);cr.forEach(([s],j)=>{if(sc&&s!==sc)return;tot++;const v=mk[j];if(v)c[v]++})}
+  const n=c[1]+c[2]+c[3];
+  return{c,n,tot,ach:n?c[3]/n:null,sup:n?c[1]/n:null,done:tot?n/tot:0};
 }
-function index(){
-  const f=since(),m={};
-  for(const o of S.obs){if(f&&o.date<f)continue;(m[o.kid+'|'+o.dom]??=[]).push(o)}
-  for(const k in m)m[k].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-  return m;
-}
-function gstat(gid,M){
-  const ks=gid?S.kids.filter(k=>k.gid===gid):S.kids;
-  const per=D.map(d=>{const dist=[0,0,0,0,0];let sum=0,n=0,dl=0,dn=0;
-    for(const k of ks){const a=M[k.id+'|'+d.id];if(!a)continue;const l=a[a.length-1].lvl;dist[l]++;sum+=l;n++;if(a.length>1){dl+=l-a[0].lvl;dn++}}
-    return{d,dist,n,avg:n?sum/n:null,gain:dn?dl/dn:null}});
-  const v=per.filter(p=>p.avg!=null);
-  return{ks,per,avg:v.length?v.reduce((s,p)=>s+p.avg,0)/v.length:null};
-}
-const cur=(M,k,d)=>{const a=M[k+'|'+d];return a?a[a.length-1].lvl:null};
-const kidAvg=(M,k)=>{const v=D.map(d=>cur(M,k,d.id)).filter(x=>x);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
-const gname=id=>S.groups.find(g=>g.id===id)?.name||'Бүлэггүй';
-const kname=id=>S.kids.find(k=>k.id===id)?.name||'—';
-const lvChip=l=>`<span class="lv" style="background:${C[l]}">${l} · ${L[l]}</span>`;
-const gainTxt=g=>g==null?'<span class="mut">–</span>':`<span class="${g>0?'up':g<0?'dn':'mut'}">${g>0?'▲':g<0?'▼':''}${Math.abs(g).toFixed(1)}</span>`;
+function status(t){if(t.n===0)return null;if(t.ach>=.7)return 3;if(t.sup>=.3)return 1;return 2}
+const stTag=s=>s?`<span class="tag" style="background:${RC[s]}">${s===3?'Түвшиндээ хүрсэн':s===2?'Хөгжиж буй':'Дэмжлэг хэрэгтэй'}</span>`:'<span class="mut small">Үнэлээгүй</span>';
+const prevP=p=>p==='e'?'y':p==='y'?'g':null;
+const dl1=(a,b)=>a==null||b==null?'':`<span class="${a>b?'up':a<b?'dn':'mut'}">${a>b?'▲':a<b?'▼':''}${Math.abs(Math.round((a-b)*100))}</span>`;
+function stk(t){const n=t.n||1;return `<div class="stk" role="img" aria-label="${[3,2,1].map(v=>RN[v]+' '+t.c[v]).join(', ')}">${[3,2,1].map(v=>`<i style="width:${t.c[v]/n*100}%;background:${RC[v]}" title="${RN[v]}: ${t.c[v]}"></i>`).join('')}</div>`}
 
-function header(M){
-  const all=gstat(null,M),f=since();
-  const cnt=S.obs.filter(o=>!f||o.date>=f).length;
-  const att=S.kids.filter(k=>D.some(d=>cur(M,k.id,d.id)===1)).length;
-  let tot=0,hi=0;all.per.forEach(p=>{tot+=p.n;hi+=p.dist[3]+p.dist[4]});
-  const v=all.per.filter(p=>p.avg!=null).sort((a,b)=>b.avg-a.avg);
-  $('#lead').innerHTML=v.length?`Нийт ${S.groups.length} бүлгийн дундаж түвшин <b>${f1(all.avg)}</b> / 4. Хамгийн сайн нь <b>${esc(v[0].d.s)}</b> (${f1(v[0].avg)}), анхаарах шаардлагатай нь <b>${esc(v[v.length-1].d.s)}</b> (${f1(v[v.length-1].avg)}).`:'Ажиглалт бичигдээгүй байна. “Ажиглалт бичих” хэсгээс эхлээрэй.';
-  $('#kpis').innerHTML=[[S.kids.length,'хүүхэд'],[cnt,'ажиглалт'],[tot?Math.round(hi/tot*100)+'%':'–','эзэмшсэн ба ахисан'],[att,'анхаарах хүүхэд']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+function header(){
+  const p=ui.per,t=tally(S.kids,p),done=S.kids.filter(k=>Object.keys(marks(p,k.id)).length).length;
+  const sup=S.kids.filter(k=>status(tally([k],p))===1).length;
+  const sc=Object.keys(SC).map(s=>({s,t:tally(S.kids,p,s)})).filter(x=>x.t.n).sort((a,b)=>a.t.ach-b.t.ach);
+  $('#lead').innerHTML=t.n?`${PN[p]} үнэлгээ: ${S.kids.length} хүүхдээс ${done} нь үнэлэгдсэн. Үнэлсэн шалгууруудын <b>${pc(t.ach)}</b>-д бие даан хүрсэн${sc.length>1?`, хамгийн сул хүрээ нь <b>${SC[sc[0].s]}</b> (${pc(sc[0].t.ach)})`:''}.`:`${PN[p]} үнэлгээ хараахан хийгдээгүй байна. “Үнэлгээ хийх” хэсгээс эхлээрэй.`;
+  $('#kpis').innerHTML=[[S.kids.length,'хүүхэд'],[done,'үнэлэгдсэн'],[pc(t.ach),'шалгуурт хүрсэн'],[sup,'дэмжлэг хэрэгтэй хүүхэд']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
 }
 
-function vToim(M){
+function vToim(){
   if(!S.groups.length)return '<div class="empty">Бүлэг алга. “Бүлэг, өгөгдөл” хэсгээс бүлэг нэмнэ үү.</div>';
-  if(!S.groups.some(g=>g.id===ui.g))ui.g=S.groups[0].id;
-  const rows=S.groups.map(g=>({g,st:gstat(g.id,M)}));
-  const all=gstat(null,M);
-  const cell=v=>`<td class="c" style="background:${tint(v)}">${f1(v)}</td>`;
-  const heat=`<div class="scroll"><table class="heat"><thead><tr><th>Бүлэг</th>${D.map(d=>`<th title="${esc(d.n)}">${esc(d.s)}</th>`).join('')}<th>Нийт</th></tr></thead><tbody>
-    ${rows.map(({g,st})=>`<tr><td><button class="rowbtn" data-act="selg" data-id="${esc(g.id)}">${esc(g.name)}<small>${st.ks.length} хүүхэд${g.age?' · '+esc(g.age):''}</small></button></td>${st.per.map(p=>cell(p.avg)).join('')}${cell(st.avg)}</tr>`).join('')}
-    <tr class="all"><td>Бүх бүлэг</td>${all.per.map(p=>cell(p.avg)).join('')}${cell(all.avg)}</tr></tbody></table></div>`;
-  const g=S.groups.find(x=>x.id===ui.g),st=gstat(g.id,M);
-  const bars=st.per.map(p=>{const t=p.n||1;return `<div class="bar"><span title="${esc(p.d.n)}"><b>${esc(p.d.s)}</b></span><div class="stk" role="img" aria-label="${esc(p.d.s)}: ${[1,2,3,4].map(l=>L[l]+' '+p.dist[l]).join(', ')}">${[1,2,3,4].map(l=>`<i style="width:${p.dist[l]/t*100}%;background:${C[l]}" title="${L[l]}: ${p.dist[l]} хүүхэд"></i>`).join('')}</div><span class="num">${f1(p.avg)}</span><span class="num small">${gainTxt(p.gain)}</span></div>`}).join('');
-  const att=st.ks.map(k=>({k,ds:D.filter(d=>cur(M,k.id,d.id)===1)})).filter(x=>x.ds.length);
-  const best=st.per.filter(p=>p.gain!=null).sort((a,b)=>b.gain-a.gain)[0];
-  const kt=st.ks.length?`<div class="scroll"><table><thead><tr><th>Хүүхэд</th>${D.map(d=>`<th title="${esc(d.n)}">${esc(d.s)}</th>`).join('')}<th>Дундаж</th></tr></thead><tbody>${st.ks.map(k=>`<tr><td><button class="rowbtn" data-act="kid" data-id="${esc(k.id)}">${esc(k.name)}</button></td>${D.map(d=>{const l=cur(M,k.id,d.id);return `<td>${l?`<span class="dot" style="background:${C[l]}" title="${L[l]}">${l}</span>`:'<span class="mut">–</span>'}</td>`}).join('')}<td class="num">${f1(kidAvg(M,k.id))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Энэ бүлэгт хүүхэд бүртгэгдээгүй байна.</div>';
-  return `<section class="sec"><div class="sech"><h2>Бүлэг тус бүрийн хөгжил</h2><span class="mut small">Хүүхэд бүрийн хамгийн сүүлийн үнэлгээний дундаж, 1–4 түвшин</span></div>${heat}
-   <div class="legend" style="margin-top:10px">${[1,2,3,4].map(l=>`<span style="--c:${C[l]}">${l} ${L[l]}</span>`).join('')}</div></section>
+  if(!grp(ui.g))ui.g=S.groups[0].id;
+  const p=ui.per,pp=prevP(p),keys=Object.keys(SC);
+  const cell=t=>`<td class="c" style="background:${tint(t.ach)}">${pc(t.ach)}${t.n?`<small>${t.c[1]} дэмжлэг</small>`:''}</td>`;
+  const heat=`<div class="scroll"><table class="heat"><thead><tr><th>Бүлэг</th>${keys.map(s=>`<th>${SC[s]}</th>`).join('')}<th>Нийт</th><th class="n">Үнэлсэн</th></tr></thead><tbody>
+   ${S.groups.map(g=>{const ks=kidsOf(g.id),T=tally(ks,p);return `<tr><td><button class="rowbtn" data-act="selg" data-id="${esc(g.id)}">${esc(g.name)}<small>${ROM[g.lvl]||'?'} түвшин · ${ks.length} хүүхэд${g.age?' · '+esc(g.age):''}</small></button></td>${keys.map(s=>cell(tally(ks,p,s))).join('')}${cell(T)}<td class="n">${pc(T.done)}</td></tr>`}).join('')}
+   <tr class="all"><td>Бүх бүлэг</td>${keys.map(s=>cell(tally(S.kids,p,s))).join('')}${cell(tally(S.kids,p))}<td class="n">${pc(tally(S.kids,p).done)}</td></tr></tbody></table></div>`;
+  const g=grp(ui.g),ks=kidsOf(g.id),cr=CR[g.lvl]||[];
+  const rows=[...keys.map(s=>[SC[s],s]),['Нийт','']].map(([nm,s])=>{const t=tally(ks,p,s||undefined),o=pp?tally(ks,pp,s||undefined):null;return `<div class="bar"><b>${nm}</b>${stk(t)}<span class="num">${pc(t.ach)}</span><span class="num small">${o?dl1(t.ach,o.ach):''}</span></div>`}).join('');
+  const per=cr.map(([s,tx],j)=>{const c=[0,0,0,0];ks.forEach(k=>{const v=marks(p,k.id)[j];if(v)c[v]++});const n=c[1]+c[2]+c[3];return{j,s,tx,c,n,ach:n?c[3]/n:null}}).filter(x=>x.n);
+  const weak=[...per].sort((a,b)=>a.ach-b.ach||b.c[1]-a.c[1]).slice(0,5),strong=[...per].sort((a,b)=>b.ach-a.ach).slice(0,5);
+  const crList=a=>a.length?`<ul class="crl">${a.map(x=>`<li><span class="no">${x.j+1}</span><span>${esc(x.tx)} <span class="mut small">· ${SC[x.s]}</span></span><span class="num">${pc(x.ach)}</span></li>`).join('')}</ul>`:'<p class="mut">Үнэлгээ алга.</p>';
+  const need=ks.map(k=>({k,t:tally([k],p)})).filter(x=>status(x.t)===1);
+  const kt=ks.length?`<div class="scroll"><table><thead><tr><th>Хүүхэд</th>${keys.map(s=>`<th class="n">${SC[s]}</th>`).join('')}<th class="n">Нийт</th><th>Төлөв</th><th class="n">Үнэлсэн</th></tr></thead><tbody>${ks.map(k=>{const t=tally([k],p);return `<tr><td><button class="rowbtn" data-act="kid" data-id="${esc(k.id)}">${esc(k.name)}</button></td>${keys.map(s=>`<td class="n">${pc(tally([k],p,s).ach)}</td>`).join('')}<td class="n"><b>${pc(t.ach)}</b></td><td>${stTag(status(t))}</td><td class="n">${t.n}/${t.tot}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Энэ бүлэгт хүүхэд бүртгэгдээгүй байна.</div>';
+  return `<section class="sec"><div class="sech"><h2>Бүлэг тус бүрийн хөгжил</h2><span class="mut small">${PN[p]} үнэлгээ · “Хүрсэн” гэж үнэлэгдсэн шалгуурын хувь</span></div>${heat}
+   <div class="legend" style="margin-top:10px">${[3,2,1].map(v=>`<span style="--c:${RC[v]}">${RN[v]} — ${RL[v].toLowerCase()}</span>`).join('')}</div></section>
    <section class="sec"><div class="sech"><h2>${esc(g.name)}</h2><div class="chips">${S.groups.map(x=>`<button class="chip" data-act="selg" data-id="${esc(x.id)}" aria-pressed="${x.id===g.id}">${esc(x.name)}</button>`).join('')}</div></div>
-   <p class="mut" style="margin-top:0">${g.teacher?'Багш '+esc(g.teacher)+' · ':''}${st.ks.length} хүүхэд · дундаж ${f1(st.avg)}${best&&best.gain>0?` · хамгийн их ахиц: ${esc(best.d.s)} (+${best.gain.toFixed(1)})`:''}</p>
-   <div class="two"><div class="panel"><div class="bar bh mut small" style="padding-top:0"><span>Чиглэл</span><span>Түвшний тархалт</span><span class="num">Дундаж</span><span class="num">Ахиц</span></div>${bars}</div>
-   <div class="panel"><h3>Анхаарах хүүхдүүд</h3><p class="small mut" style="margin:4px 0 8px">Сүүлийн үнэлгээ “Эхлэх шат” байгаа чиглэлүүд</p>${att.length?`<ul class="att">${att.map(x=>`<li><button class="rowbtn" data-act="kid" data-id="${esc(x.k.id)}">${esc(x.k.name)}</button> <span class="small">— ${x.ds.map(d=>esc(d.s)).join(', ')}</span></li>`).join('')}</ul>`:'<p>Энэ бүлэгт эхлэх шатанд байгаа хүүхэд алга.</p>'}</div></div></section>
-   <section class="sec"><div class="sech"><h3>Хүүхэд бүрийн одоогийн түвшин</h3><span class="mut small">Нэр дээр дарж хувийн хуудсыг нээнэ</span></div>${kt}</section>`;
+   <p class="mut" style="margin-top:0">${ROM[g.lvl]||'?'} түвшний ${cr.length} шалгуур${g.teacher?' · багш '+esc(g.teacher):''} · ${ks.length} хүүхэд</p>
+   <div class="two"><div class="panel"><div class="bar bh mut small" style="padding-top:0"><span>Хүрээ</span><span>Хүрсэн · хөгжиж буй · дэмжлэг хэрэгтэй</span><span class="num">Хүрсэн</span><span class="num">${pp?'Өмнөхөөс':''}</span></div>${rows}</div>
+   <div class="panel"><h3>Дэмжлэг хэрэгтэй хүүхдүүд</h3><p class="small mut" style="margin:4px 0 8px">Үнэлсэн шалгуурын 30%-иас дээш нь “Дэмжлэг хэрэгтэй”</p>${need.length?`<ul>${need.map(x=>`<li><button class="rowbtn" data-act="kid" data-id="${esc(x.k.id)}">${esc(x.k.name)}</button> <span class="small">— ${x.t.c[1]} шалгуурт</span></li>`).join('')}</ul>`:'<p>Одоогоор алга.</p>'}</div></div></section>
+   <section class="sec half"><div><h3>Бүлгийн сул шалгуурууд</h3><p class="small mut" style="margin:4px 0">Сургалтын төлөвлөгөөнд онцлох</p>${crList(weak)}</div><div><h3>Сайн эзэмшсэн шалгуурууд</h3><p class="small mut" style="margin:4px 0">Хамгийн олон хүүхэд бие даан хийсэн</p>${crList(strong)}</div></section>
+   <section class="sec"><div class="sech"><h3>Хүүхэд бүрийн үр дүн</h3><span class="mut small">Нэр дээр дарж хувийн хуудсыг нээнэ</span></div>${kt}</section>`;
 }
 
-function vBichih(M){
+const rateBtns=(kid,j,v)=>`<div class="rb" role="group" aria-label="Үнэлгээ">${[3,2,1].map(r=>`<button style="--c:${RC[r]}" data-act="rate" data-k="${esc(kid)}" data-j="${j}" data-r="${r}" aria-pressed="${v===r}" title="${RL[r]}">${RN[r]}</button>`).join('')}</div>`;
+function vUnelgee(){
   if(!S.groups.length)return '<div class="empty">Эхлээд бүлэг, хүүхэд бүртгэнэ үү.</div>';
-  if(!S.groups.some(g=>g.id===ui.og))ui.og=S.groups[0].id;
-  const ks=S.kids.filter(k=>k.gid===ui.og);
-  const recent=S.obs.map((o,i)=>({o,i})).sort((a,b)=>a.o.date<b.o.date?1:a.o.date>b.o.date?-1:b.i-a.i).slice(0,12).map(x=>x.o);
-  return `<section class="sec"><div class="sech"><h2>Ажиглалт бичих</h2><span class="mut small">Бүлгийн хүүхдүүдийг нэг чиглэлээр зэрэг үнэлнэ. Үнэлээгүй хүүхэд хадгалагдахгүй.</span></div>
-   <div class="panel"><div class="form">
-    <label>Огноо<input type="date" id="odate" value="${esc(ui.date)}" max="${today()}"></label>
-    <label>Бүлэг<select id="og">${S.groups.map(g=>`<option value="${esc(g.id)}"${g.id===ui.og?' selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
-    <label>Хөгжлийн чиглэл<select id="od">${D.map(d=>`<option value="${d.id}"${d.id===ui.od?' selected':''}>${esc(d.n)}</option>`).join('')}</select></label></div>
-    ${ks.length?ks.map(k=>{const dr=draft[k.id]||{},c=cur(M,k.id,ui.od);return `<div class="krow"><div><b>${esc(k.name)}</b><div class="small mut">${c?'Одоо: '+c+' · '+L[c]:'Үнэлгээгүй'}</div></div>
-      <div class="lvb" role="group" aria-label="${esc(k.name)} түвшин">${[1,2,3,4].map(l=>`<button style="--c:${C[l]}" data-act="lvl" data-id="${esc(k.id)}" data-l="${l}" aria-pressed="${dr.lvl===l}" title="${L[l]}">${l}</button>`).join('')}</div>
-      <input data-note="${esc(k.id)}" placeholder="Юу ажигласан бэ? (заавал биш)" value="${esc(dr.note||'')}" aria-label="${esc(k.name)} тэмдэглэл"></div>`}).join(''):'<div class="empty">Энэ бүлэгт хүүхэд алга.</div>'}
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center"><button data-act="saveobs">Хадгалах</button><button class="ghost" data-act="allLvl" data-l="3">Бүгдийг 3 болгох</button><button class="ghost" data-act="clrdraft">Цэвэрлэх</button><span class="small mut">${Object.values(draft).filter(x=>x.lvl).length} хүүхэд үнэлсэн</span></div></div></section>
-   <section class="sec"><h3>Сүүлд бичсэн</h3>${recent.length?`<ul class="log">${recent.map(logLi).join('')}</ul>`:'<p class="mut">Одоогоор ажиглалт алга.</p>'}</section>`;
+  if(!grp(ui.eg))ui.eg=S.groups[0].id;
+  const g=grp(ui.eg),ks=kidsOf(g.id),cr=CR[g.lvl]||[],p=ui.per;
+  if(!ks.some(k=>k.id===ui.ek))ui.ek=ks[0]?.id;
+  if(!(ui.ec<cr.length))ui.ec=0;
+  const top=`<div class="form"><label>Бүлэг<select id="eg">${S.groups.map(x=>`<option value="${esc(x.id)}"${x.id===g.id?' selected':''}>${esc(x.name)} · ${ROM[x.lvl]} түвшин</option>`).join('')}</select></label>
+    <label>Үнэлгээ<select id="per2">${Object.keys(PN).map(k=>`<option value="${k}"${k===p?' selected':''}>${PN[k]} үнэлгээ</option>`).join('')}</select></label>
+    <div style="grid-column:span 2"><span class="small" style="font-weight:800">Харах байдал</span><div class="seg" role="group"><button data-act="mode" data-m="kid" aria-pressed="${ui.mode==='kid'}">Хүүхэд бүрээр</button><button data-act="mode" data-m="cr" aria-pressed="${ui.mode==='cr'}">Шалгуур бүрээр</button></div></div></div>`;
+  if(!ks.length)return `<section class="sec"><h2>Үнэлгээ хийх</h2><div class="panel">${top}<div class="empty">Энэ бүлэгт хүүхэд алга.</div></div></section>`;
+  let body='';
+  if(ui.mode==='kid'){
+    const k=ks.find(x=>x.id===ui.ek),mk=marks(p,k.id),t=tally([k],p),i=ks.indexOf(k);
+    body=`<div class="sech"><label>Хүүхэд<select id="ek">${ks.map(x=>`<option value="${esc(x.id)}"${x.id===k.id?' selected':''}>${esc(x.name)} (${tally([x],p).n}/${cr.length})</option>`).join('')}</select></label>
+      <div style="flex:1;min-width:12em"><span class="small"><b>${t.n}/${cr.length}</b> шалгуур үнэлсэн · ${stTag(status(t))}</span><div class="prog"><i style="width:${t.n/cr.length*100}%"></i></div></div></div>
+      ${Object.keys(SC).map(s=>`<div class="scope"><h3>${SC[s]}</h3><span class="small mut">${cr.filter(c=>c[0]===s).length} шалгуур</span></div><ul class="crl">${cr.map(([sc,tx],j)=>sc!==s?'':`<li><span class="no">${j+1}</span><span>${esc(tx)}</span>${rateBtns(k.id,j,mk[j])}</li>`).join('')}</ul>`).join('')}
+      <label style="margin-top:18px">Багшийн тэмдэглэл (${esc(k.name)})<textarea id="note" data-k="${esc(k.id)}" placeholder="Ажигласан онцлог, дэмжих арга, эцэг эхэд хэлэх зүйл…">${esc(S.n?.[p]?.[k.id]||'')}</textarea></label>
+      <div class="nav2"><button class="ghost" data-act="kstep" data-d="-1"${i?'':' disabled'}>← Өмнөх хүүхэд</button><button data-act="kstep" data-d="1"${i<ks.length-1?'':' disabled'}>Дараах хүүхэд →</button><button class="ghost" data-act="fill" data-k="${esc(k.id)}">Үнэлээгүйг “Хүрсэн” болгох</button></div>`;
+  }else{
+    const j=ui.ec,[s,tx]=cr[j];
+    body=`<label>Шалгуур<select id="ec">${cr.map(([sc,t2],x)=>`<option value="${x}"${x===j?' selected':''}>${x+1}. ${esc(t2.length>80?t2.slice(0,78)+'…':t2)}</option>`).join('')}</select></label>
+      <p style="font-size:18px;font-weight:800;margin:14px 0 4px">${j+1}. ${esc(tx)}</p><p class="small mut" style="margin:0">${SC[s]}</p>
+      <ul class="crl">${ks.map(k=>`<li><span class="no">•</span><b>${esc(k.name)}</b>${rateBtns(k.id,j,marks(p,k.id)[j])}</li>`).join('')}</ul>
+      <div class="nav2"><button class="ghost" data-act="cstep" data-d="-1"${j?'':' disabled'}>← Өмнөх шалгуур</button><button data-act="cstep" data-d="1"${j<cr.length-1?'':' disabled'}>Дараах шалгуур →</button></div>`;
+  }
+  return `<section class="sec"><div class="sech"><h2>Үнэлгээ хийх</h2><span class="mut small">Товч дээр дармагц хадгалагдана. Дахин дарвал арилна.</span></div><div class="panel">${top}${body}</div></section>`;
 }
-const logLi=o=>`<li><span class="small"><b>${fmtD(o.date)}</b></span><div><b>${esc(kname(o.kid))}</b> · ${esc(D.find(d=>d.id===o.dom)?.s||o.dom)} ${lvChip(o.lvl)}${o.note?`<div>${esc(o.note)}</div>`:''}</div><button class="ghost x" data-act="delobs" data-id="${esc(o.id)}" aria-label="Устгах">Устгах</button></li>`;
 
-function vHuuhed(M){
+function vHuuhed(){
   if(!S.kids.length)return '<div class="empty">Хүүхэд бүртгэгдээгүй байна.</div>';
   if(!S.kids.some(k=>k.id===ui.kid))ui.kid=S.kids[0].id;
-  const k=S.kids.find(x=>x.id===ui.kid),f=since();
-  const os=S.obs.filter(o=>o.kid===k.id&&(!f||o.date>=f)).sort((a,b)=>a.date<b.date?1:-1);
-  const opts=S.groups.map(g=>`<optgroup label="${esc(g.name)}">${S.kids.filter(x=>x.gid===g.id).map(x=>`<option value="${esc(x.id)}"${x.id===k.id?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')+S.kids.filter(x=>!S.groups.some(g=>g.id===x.gid)).map(x=>`<option value="${esc(x.id)}"${x.id===k.id?' selected':''}>${esc(x.name)}</option>`).join('');
-  return `<section class="sec"><div class="sech"><h2>${esc(k.name)}</h2><select id="kidsel" aria-label="Хүүхэд сонгох">${opts}</select></div>
-   <p class="mut" style="margin-top:0">${esc(gname(k.gid))}${k.born?' · төрсөн '+esc(fmtD(k.born)):''} · ${os.length} ажиглалт · дундаж ${f1(kidAvg(M,k.id))}</p>
-   <div class="two"><div class="panel">${D.map(d=>{const a=M[k.id+'|'+d.id],l=a?a[a.length-1].lvl:0;return `<div class="dom"><span><b>${esc(d.s)}</b><span class="small mut"> ${l?L[l]:'үнэлгээгүй'}</span></span><div class="meter" role="img" aria-label="${l} / 4">${[1,2,3,4].map(i=>`<i style="${i<=l?'background:'+C[l]:''}"></i>`).join('')}</div><span class="num small">${a&&a.length>1?a[0].lvl+' → '+l+' '+gainTxt(l-a[0].lvl):a?'1 удаа':''}</span></div>`}).join('')}</div>
-   <div class="panel"><h3>Ажиглалтын тэмдэглэл</h3>${os.length?`<ul class="log">${os.map(logLi).join('')}</ul>`:'<p class="mut">Сонгосон хугацаанд ажиглалт алга.</p>'}</div></div></section>`;
+  const k=S.kids.find(x=>x.id===ui.kid),g=grp(k.gid),cr=crit(k),p=ui.per,mk=marks(p,k.id),t=tally([k],p);
+  const opts=S.groups.map(x=>`<optgroup label="${esc(x.name)}">${kidsOf(x.id).map(y=>`<option value="${esc(y.id)}"${y.id===k.id?' selected':''}>${esc(y.name)}</option>`).join('')}</optgroup>`).join('');
+  const ps=Object.keys(PN).filter(q=>Object.keys(marks(q,k.id)).length);
+  const cmp=ps.length>1?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Үнэлгээ</th>${Object.keys(SC).map(s=>`<th class="n">${SC[s]}</th>`).join('')}<th class="n">Нийт</th></tr></thead><tbody>${ps.map(q=>`<tr><td>${PN[q]}</td>${Object.keys(SC).map(s=>`<td class="n">${pc(tally([k],q,s).ach)}</td>`).join('')}<td class="n"><b>${pc(tally([k],q).ach)}</b></td></tr>`).join('')}</tbody></table></div>`:'';
+  const note=S.n?.[p]?.[k.id];
+  return `<section class="sec"><div class="sech"><h2>${esc(k.name)}</h2><div class="add"><select id="kidsel" aria-label="Хүүхэд сонгох">${opts}</select><button class="ghost" data-act="report">Тайлан хуулах</button></div></div>
+   <p class="mut" style="margin-top:0">${esc(g?.name||'')} · ${ROM[g?.lvl]||'?'} түвшин · ${PN[p]} үнэлгээ · ${t.n}/${t.tot} шалгуур үнэлсэн · ${stTag(status(t))}</p>
+   <div class="two"><div class="panel">${[...Object.keys(SC),''].map(s=>{const x=tally([k],p,s||undefined);return `<div class="bar"><b>${s?SC[s]:'Нийт'}</b>${stk(x)}<span class="num">${pc(x.ach)}</span><span class="num small mut">${x.n}/${x.tot}</span></div>`}).join('')}${cmp}</div>
+   <div class="panel"><h3>Багшийн тэмдэглэл</h3><p style="white-space:pre-wrap">${note?esc(note):'<span class="mut">Тэмдэглэл алга. “Үнэлгээ хийх” хэсэгт бичнэ.</span>'}</p>
+     <h3 style="margin-top:14px">Дэмжлэг хэрэгтэй шалгуурууд</h3>${cr.some((c,j)=>mk[j]===1)?`<ul>${cr.map(([s,tx],j)=>mk[j]===1?`<li>${j+1}. ${esc(tx)}</li>`:'').join('')}</ul>`:'<p class="mut">Алга.</p>'}</div></div></section>
+   <section class="sec"><h3>Бүх шалгуурын үнэлгээ</h3>${Object.keys(SC).map(s=>`<div class="scope"><h3 class="small">${SC[s]}</h3></div><ul class="crl">${cr.map(([sc,tx],j)=>sc!==s?'':`<li><span class="no">${j+1}</span><span>${esc(tx)}</span>${mk[j]?`<span class="tag" style="background:${RC[mk[j]]}">${RN[mk[j]]}</span>`:'<span class="mut small">–</span>'}</li>`).join('')}</ul>`).join('')}</section>`;
 }
 
 function vTohirgoo(){
   const gs=S.groups.map(g=>`<div class="panel gcard"><div class="grow">
      <label>Бүлгийн нэр<input data-gf="name" data-id="${esc(g.id)}" value="${esc(g.name)}"></label>
+     <label>Шалгуурын түвшин<select data-gf="lvl" data-id="${esc(g.id)}">${[1,2,3,4].map(l=>`<option value="${l}"${l===g.lvl?' selected':''}>${ROM[l]} түвшин (${CR[l].length})</option>`).join('')}</select></label>
      <label>Нас<input data-gf="age" data-id="${esc(g.id)}" value="${esc(g.age||'')}"></label>
      <label>Багш<input data-gf="teacher" data-id="${esc(g.id)}" value="${esc(g.teacher||'')}"></label>
      <button class="ghost" data-act="delg" data-id="${esc(g.id)}">Бүлэг устгах</button></div>
-     ${S.kids.filter(k=>k.gid===g.id).map(k=>`<div class="kline"><input data-kf="name" data-id="${esc(k.id)}" value="${esc(k.name)}" aria-label="Нэр"><select data-kf="gid" data-id="${esc(k.id)}" aria-label="Бүлэг шилжүүлэх">${S.groups.map(x=>`<option value="${esc(x.id)}"${x.id===g.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="ghost x" data-act="delk" data-id="${esc(k.id)}">Устгах</button></div>`).join('')}
+     ${kidsOf(g.id).map(k=>`<div class="kline"><input data-kf="name" data-id="${esc(k.id)}" value="${esc(k.name)}" aria-label="Нэр"><select data-kf="gid" data-id="${esc(k.id)}" aria-label="Бүлэг шилжүүлэх">${S.groups.map(x=>`<option value="${esc(x.id)}"${x.id===g.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="ghost" data-act="delk" data-id="${esc(k.id)}">Устгах</button></div>`).join('')}
      <div class="add"><input id="nk-${esc(g.id)}" placeholder="Шинэ хүүхдийн нэр" aria-label="Шинэ хүүхдийн нэр"><button data-act="addk" data-id="${esc(g.id)}">Хүүхэд нэмэх</button></div></div>`).join('');
-  return `<section class="sec"><div class="sech"><h2>Бүлэг ба хүүхдүүд</h2><div class="add"><input id="ng" placeholder="Шинэ бүлгийн нэр" aria-label="Шинэ бүлгийн нэр"><button data-act="addg">Бүлэг нэмэх</button></div></div>${gs||'<div class="empty">Бүлэг алга.</div>'}</section>
+  return `<section class="sec"><div class="sech"><h2>Бүлэг ба хүүхдүүд</h2><div class="add"><input id="ng" placeholder="Шинэ бүлгийн нэр" aria-label="Шинэ бүлгийн нэр"><button data-act="addg">Бүлэг нэмэх</button></div></div>
+   <p class="mut" style="margin-top:0">Бүлэг бүр “Суралцагчийн хөгжлийн үнэлгээний шалгуур”-ын нэг түвшнээр үнэлэгдэнэ. Бүлэг шилжсэн хүүхдийн өмнөх үнэлгээ шинэ бүлгийн шалгуурт тохирохгүй тул дахин үнэлнэ үү.</p>${gs||'<div class="empty">Бүлэг алга.</div>'}</section>
    <section class="sec"><h2>Өгөгдөл</h2><div class="panel">
-    <p style="margin-top:0">Бүх ажиглалтыг Excel-д нээх CSV, эсвэл нөөц JSON хэлбэрээр авна.</p>
+    <p style="margin-top:0">${PN[ui.per]} үнэлгээг Excel-д нээх CSV (хүүхэд × шалгуур) хэлбэрээр, эсвэл бүх өгөгдлийг JSON нөөцөөр авна.</p>
     <div class="add"><button data-act="csv">CSV хуулах</button><button class="ghost" data-act="csvdl">CSV татах</button><button class="ghost" data-act="json">JSON нөөц хуулах</button></div>
     <details style="margin-top:16px"><summary><b>JSON нөөц сэргээх</b></summary><p class="small mut">Өмнө хуулсан JSON-оо буулгана. Одоогийн өгөгдлийг бүрэн солино.</p><textarea id="imp" aria-label="JSON"></textarea><button data-act="imp" style="margin-top:8px">Сэргээх</button></details>
-    <p style="margin-bottom:0;margin-top:20px"><button class="warn" data-act="wipe">${S.sample?'Жишээ өгөгдлийг арилгаж эхнээс эхлэх':'Бүх өгөгдлийг устгах'}</button></p></div></section>`;
+    <p style="margin-bottom:0;margin-top:20px"><button class="warn" data-act="wipe">${S.sample?'Жишээ үнэлгээг арилгаж эхнээс эхлэх':'Бүх үнэлгээ, хүүхдийг устгах'}</button></p></div></section>`;
 }
 
 function csv(){
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Огноо','Бүлэг','Хүүхэд','Чиглэл','Түвшин','Түвшний нэр','Тэмдэглэл']];
-  [...S.obs].sort((a,b)=>a.date<b.date?-1:1).forEach(o=>{const k=S.kids.find(x=>x.id===o.kid);rows.push([o.date,gname(k?.gid),k?.name||'',D.find(d=>d.id===o.dom)?.n||o.dom,o.lvl,L[o.lvl],o.note])});
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',p=ui.per,rows=[];
+  for(const g of S.groups){const cr=CR[g.lvl]||[];
+    rows.push([g.name+' — '+ROM[g.lvl]+' түвшин, '+PN[p]+' үнэлгээ']);
+    rows.push(['Хүүхэд',...cr.map((c,j)=>(j+1)+'. '+SC[c[0]]+': '+c[1]),'Хүрсэн','Хөгжиж буй','Дэмжлэг хэрэгтэй','Хүрсэн %','Тэмдэглэл']);
+    for(const k of kidsOf(g.id)){const mk=marks(p,k.id),t=tally([k],p);rows.push([k.name,...cr.map((c,j)=>mk[j]?RN[mk[j]]:''),t.c[3],t.c[2],t.c[1],t.n?Math.round(t.ach*100):'',S.n?.[p]?.[k.id]||''])}
+    rows.push([]);}
   return '﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+function report(k){
+  const p=ui.per,cr=crit(k),mk=marks(p,k.id),t=tally([k],p),g=grp(k.gid);
+  const ln=[`${k.name} — ${g?.name||''} (${ROM[g?.lvl]} түвшин), ${PN[p]} үнэлгээ`,`Үнэлсэн ${t.n}/${t.tot} шалгуур: хүрсэн ${t.c[3]}, хөгжиж буй ${t.c[2]}, дэмжлэг хэрэгтэй ${t.c[1]}.`];
+  Object.keys(SC).forEach(s=>ln.push(`${SC[s]}: ${pc(tally([k],p,s).ach)} хүрсэн`));
+  const w=cr.map(([s,tx],j)=>mk[j]===1?'- '+tx:'').filter(Boolean);
+  if(w.length)ln.push('','Дэмжлэг хэрэгтэй:',...w);
+  const n=S.n?.[p]?.[k.id];if(n)ln.push('','Багшийн тэмдэглэл: '+n);
+  return ln.join('\n');
 }
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Хуулж чадсангүй')}}
 
 function render(){
-  const tab=['toim','bichih','huuhed','tohirgoo'].includes(location.hash.slice(1))?location.hash.slice(1):'toim';
+  const tab=['toim','unelgee','huuhed','tohirgoo'].includes(location.hash.slice(1))?location.hash.slice(1):'toim';
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.tab===tab));
-  $('#per').value=ui.per;
-  const M=index();header(M);
-  $('#app').innerHTML=({toim:vToim,bichih:vBichih,huuhed:vHuuhed,tohirgoo:vTohirgoo}[tab])(M)+`<p class="small mut">${S.sample?'Жишээ өгөгдөл харуулж байна. ':''}<span class="st" id="st">${esc(stTxt)}</span></p>`;
+  $('#per').value=ui.per;header();
+  $('#app').innerHTML=({toim:vToim,unelgee:vUnelgee,huuhed:vHuuhed,tohirgoo:vTohirgoo}[tab])()+`<p class="small mut">${S.sample?'Жишээ өгөгдөл харуулж байна. Шалгуурууд: Суралцагчийн хөгжлийн үнэлгээний шалгуур, I–IV түвшин. ':''}<span class="st" id="st">${esc(stTxt)}</span></p>`;
 }
+function rerender(){const y=scrollY;render();scrollTo(0,y)}
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
-  const confirm2=key=>{if(arm===key)return true;arm=key;b.textContent='Дахин дарж батална уу';setTimeout(()=>{if(arm===key){arm=null;render()}},3500);return false};
-  if(a==='selg'){ui.g=id;keepUi();if(location.hash!=='#toim')location.hash='toim';else render();return}
-  if(a==='kid'){ui.kid=id;keepUi();location.hash='huuhed';render();return}
-  if(a==='lvl'){const l=+b.dataset.l;draft[id]={...draft[id],lvl:draft[id]?.lvl===l?undefined:l};render();return}
-  if(a==='allLvl'){S.kids.filter(k=>k.gid===ui.og).forEach(k=>draft[k.id]={...draft[k.id],lvl:3});render();return}
-  if(a==='clrdraft'){draft={};render();return}
-  if(a==='saveobs'){const date=$('#odate').value||today();let n=0;
-    for(const[k,v]of Object.entries(draft)){if(!v.lvl||!S.kids.some(x=>x.id===k&&x.gid===ui.og))continue;S.obs.push({id:uid(),kid:k,date,dom:ui.od,lvl:v.lvl,note:(v.note||'').trim()});n++}
-    if(!n){toast('Хадгалах үнэлгээ алга. Түвшний товч дээр дарна уу.');return}
-    draft={};save();render();toast(n+' хүүхдийн ажиглалт хадгаллаа');return}
-  if(a==='delobs'){snap();S.obs=S.obs.filter(o=>o.id!==id);save();render();toast('Ажиглалт устгалаа',true);return}
-  if(a==='undo'){if(undo){S=JSON.parse(undo);undo=null;save();render();toast('Буцаалаа')}return}
-  if(a==='addg'){const n=$('#ng').value.trim();if(!n)return;const g={id:'g'+uid(),name:n,age:'',teacher:''};S.groups.push(g);ui.g=ui.og=g.id;save();render();return}
-  if(a==='addk'){const inp=document.getElementById('nk-'+id),n=inp.value.trim();if(!n)return;S.kids.push({id:'k'+uid(),name:n,gid:id});save();render();document.getElementById('nk-'+id)?.focus();return}
-  if(a==='delk'){if(!confirm2('k'+id))return;snap();S.kids=S.kids.filter(k=>k.id!==id);S.obs=S.obs.filter(o=>o.kid!==id);arm=null;save();render();toast('Хүүхэд болон түүний ажиглалтыг устгалаа',true);return}
-  if(a==='delg'){if(!confirm2('g'+id))return;snap();const ks=new Set(S.kids.filter(k=>k.gid===id).map(k=>k.id));S.groups=S.groups.filter(g=>g.id!==id);S.kids=S.kids.filter(k=>!ks.has(k.id));S.obs=S.obs.filter(o=>!ks.has(o.kid));arm=null;save();render();toast('Бүлгийг устгалаа',true);return}
-  if(a==='wipe'){if(!confirm2('wipe'))return;snap();S={groups:[{id:'g'+uid(),name:'Миний бүлэг',age:'',teacher:''}],kids:[],obs:[]};ui.g=ui.og=S.groups[0].id;arm=null;save();render();toast('Өгөгдлийг цэвэрлэлээ',true);return}
+  const confirm2=key=>{if(arm===key)return true;arm=key;b.textContent='Дахин дарж батална уу';setTimeout(()=>{if(arm===key){arm=null;rerender()}},3500);return false};
+  if(a==='selg'){ui.g=id;keepUi();if(location.hash!=='#toim')location.hash='toim';else rerender();return}
+  if(a==='kid'){ui.kid=id;keepUi();location.hash='huuhed';scrollTo(0,0);return}
+  if(a==='mode'){ui.mode=b.dataset.m;keepUi();rerender();return}
+  if(a==='rate'){const p=ui.per,k=b.dataset.k,j=b.dataset.j,r=+b.dataset.r;S.m[p]??={};const o=S.m[p][k]??={};if(o[j]===r)delete o[j];else o[j]=r;save();rerender();return}
+  if(a==='fill'){const p=ui.per,k=S.kids.find(x=>x.id===b.dataset.k);snap();S.m[p]??={};const o=S.m[p][k.id]??={};crit(k).forEach((c,j)=>{if(!o[j])o[j]=3});save();rerender();toast('Үнэлээгүй шалгууруудыг “Хүрсэн” болголоо',true);return}
+  if(a==='kstep'){const ks=kidsOf(ui.eg),i=ks.findIndex(k=>k.id===ui.ek)+ +b.dataset.d;if(ks[i]){ui.ek=ks[i].id;keepUi();render();$('#app').scrollIntoView()}return}
+  if(a==='cstep'){ui.ec+= +b.dataset.d;keepUi();rerender();return}
+  if(a==='undo'){if(undo){S=JSON.parse(undo);undo=null;save();rerender();toast('Буцаалаа')}return}
+  if(a==='addg'){const n=$('#ng').value.trim();if(!n)return;const g={id:'g'+uid(),name:n,lvl:1,age:'',teacher:''};S.groups.push(g);ui.g=ui.eg=g.id;save();rerender();return}
+  if(a==='addk'){const n=document.getElementById('nk-'+id).value.trim();if(!n)return;S.kids.push({id:'k'+uid(),name:n,gid:id});save();rerender();document.getElementById('nk-'+id)?.focus();return}
+  if(a==='delk'){if(!confirm2('k'+id))return;snap();S.kids=S.kids.filter(k=>k.id!==id);for(const p in S.m)delete S.m[p][id];arm=null;save();rerender();toast('Хүүхэд болон түүний үнэлгээг устгалаа',true);return}
+  if(a==='delg'){if(!confirm2('g'+id))return;snap();S.kids.filter(k=>k.gid===id).forEach(k=>{for(const p in S.m)delete S.m[p][k.id]});S.kids=S.kids.filter(k=>k.gid!==id);S.groups=S.groups.filter(g=>g.id!==id);arm=null;save();rerender();toast('Бүлгийг устгалаа',true);return}
+  if(a==='wipe'){if(!confirm2('wipe'))return;snap();S={groups:[['Бага бүлэг',1,'2–3 нас'],['Дунд бүлэг',2,'3–4 нас'],['Ахлах бүлэг',3,'4–5 нас'],['Бэлтгэл бүлэг',4,'5–6 нас']].map(([name,lvl,age])=>({id:'g'+uid(),name,lvl,age,teacher:''})),kids:[],m:{},n:{},v:2};ui.g=ui.eg=S.groups[0].id;arm=null;save();location.hash='tohirgoo';rerender();toast('Цэвэрлэлээ. Одоо хүүхдүүдээ бүртгэнэ үү.',true);return}
   if(a==='csv'){copy(csv(),'CSV хуулагдлаа — Excel-д буулгаж болно');return}
   if(a==='json'){copy(JSON.stringify(S),'JSON нөөц хуулагдлаа');return}
-  if(a==='csvdl'){const name='ajiglalt-'+today()+'.csv';
+  if(a==='report'){copy(report(S.kids.find(k=>k.id===ui.kid)),'Тайлан хуулагдлаа');return}
+  if(a==='csvdl'){const name='garaany-unelgee-'+today()+'.csv';
     if(dl){dl.save({filename:name,data:csv()}).catch(()=>toast('Татаж чадсангүй — “CSV хуулах”-ыг ашиглана уу'));return}
     if(!window.claude){const u=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
     toast('Энд татах боломжгүй — “CSV хуулах”-ыг ашиглана уу');return}
-  if(a==='imp'){try{const v=JSON.parse($('#imp').value);if(!Array.isArray(v.groups)||!Array.isArray(v.kids)||!Array.isArray(v.obs))throw 0;snap();S=v;delete S.sample;save();render();toast('Нөөцөөс сэргээлээ',true)}catch(err){toast('JSON буруу байна')}return}
+  if(a==='imp'){try{const v=JSON.parse($('#imp').value);if(!Array.isArray(v.groups)||!Array.isArray(v.kids)||typeof v.m!=='object')throw 0;snap();S=v;S.v=2;S.n??={};delete S.sample;save();rerender();toast('Нөөцөөс сэргээлээ',true)}catch(err){toast('JSON буруу байна')}return}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.note){draft[t.dataset.note]={...draft[t.dataset.note],note:t.value}}});
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='per'){ui.per=t.value;keepUi();render()}
-  else if(t.id==='og'){ui.og=t.value;draft={};keepUi();render()}
-  else if(t.id==='od'){ui.od=t.value;keepUi();render()}
-  else if(t.id==='odate'){ui.date=t.value;keepUi()}
-  else if(t.id==='kidsel'){ui.kid=t.value;keepUi();render()}
-  else if(t.dataset.gf){const g=S.groups.find(x=>x.id===t.dataset.id);if(g){g[t.dataset.gf]=t.value.trim()||g[t.dataset.gf];delete S.sample;save();render()}}
-  else if(t.dataset.kf){const k=S.kids.find(x=>x.id===t.dataset.id);if(k){k[t.dataset.kf]=t.value.trim()||k[t.dataset.kf];delete S.sample;save();render()}}
+  if(t.id==='per'||t.id==='per2'){ui.per=t.value;keepUi();rerender()}
+  else if(t.id==='eg'){ui.eg=t.value;ui.ek=null;ui.ec=0;keepUi();rerender()}
+  else if(t.id==='ek'){ui.ek=t.value;keepUi();rerender()}
+  else if(t.id==='ec'){ui.ec=+t.value;keepUi();rerender()}
+  else if(t.id==='kidsel'){ui.kid=t.value;keepUi();rerender()}
+  else if(t.id==='note'){S.n??={};(S.n[ui.per]??={})[t.dataset.k]=t.value.trim();save();toast('Тэмдэглэл хадгаллаа')}
+  else if(t.dataset.gf){const g=grp(t.dataset.id);if(g){const f=t.dataset.gf;g[f]=f==='lvl'?+t.value:(t.value.trim()||g[f]);save();rerender()}}
+  else if(t.dataset.kf){const k=S.kids.find(x=>x.id===t.dataset.id);if(k){k[t.dataset.kf]=t.value.trim()||k[t.dataset.kf];save();rerender()}}
 });
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 render();
+if(ui.sy)requestAnimationFrame(()=>scrollTo(0,ui.sy));
 (async()=>{
   if(!window.claude?.use)return;
   try{art=await window.claude.use('artifact')}catch(e){}
   try{dl=await window.claude.use('downloads')}catch(e){}
-  setSt(art?'Өөрчлөлт бүр энэ хуудсанд хадгалагдана':'Зөвхөн үзэх горим');
+  setSt(art?'Үнэлгээ бүр энэ хуудсанд хадгалагдана':'Зөвхөн үзэх горим');
 })();
 }
 </script>
