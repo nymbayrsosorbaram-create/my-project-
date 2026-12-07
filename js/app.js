@@ -763,7 +763,10 @@
     const recs = recordsOfKid(kid);
     const last = recs.filter(r => r.result).slice(-1)[0];
     // Дахин зурахад бичиж буй тэмдэглэл алга болохгүй байх
-    const draft = box.dataset.kid === kid.id && $("kNoteText") ? $("kNoteText").value : "";
+    const same = box.dataset.kid === kid.id && $("kNoteText");
+    const draft = same ? $("kNoteText").value : "";
+    const draftDate = same ? $("kNoteDate").value : "", draftType = same ? $("kNoteType").value : "";
+    if (!same) state.obs = null;
     box.dataset.kid = kid.id;
     box.innerHTML = `
       <div class="card kid-head">
@@ -817,14 +820,21 @@
           <textarea id="kNoteText" rows="2" placeholder="ж: Чөлөөт цагаар найзуудтайгаа хамтран шавраар амьтад барьж, үүрэг хуваарилан тоглов."></textarea>
           <button class="btn" data-k="note">➕ Тэмдэглэл нэмэх</button>
         </div>
+        ${obsForm(kid)}
         <div class="notes">
           ${(kid.notes || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || "")).map(n => `
             <div class="note">
               <div class="note-meta"><span class="badge">${esc(NOTE_TYPES[n.type] || n.type)}</span> <span class="muted small">${esc(n.date)}${kid.birth ? " · " + esc(ageText(kid.birth, n.date)) : ""}</span>
                 <button class="icon-btn" data-delnote="${n.id}" title="Устгах">✕</button></div>
-              <div>${esc(n.text).replace(/\n/g, "<br>")}</div>
+              ${n.text ? `<div>${esc(n.text).replace(/\n/g, "<br>")}</div>` : ""}
+              ${(n.obs || []).length ? `<div class="obs-chips">${n.obs.map(o => `<span class="lvtag lv${o.level}" title="${esc(o.text)}">${esc(o.code)} · ${esc(obsScale(areaOfCode(o.code))[o.level].name)}</span>`).join("")}</div>` : ""}
             </div>`).join("") || `<p class="muted small">Тэмдэглэл алга.</p>`}
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Суралцахуйн үр дүнгийн ахиц <small>ажиглалт ба бүтээлийн үнэлгээгээр</small></h2>
+        ${progressCard(kid)}
       </div>
 
       <div class="card">
@@ -843,6 +853,87 @@
         </div>
       </div>`;
     if (draft) $("kNoteText").value = draft;
+    if (draftDate) $("kNoteDate").value = draftDate;
+    if (draftType) $("kNoteType").value = draftType;
+  }
+
+  /* ---------- Суралцахуйн үр дүнгээр ажиглах ---------- */
+  const CODE_AREA = { "НСХ": "nsh", "ХЭМ": "hem", "ХЯ": "hel", "БНО": "bno", "МАТ": "mat", "ЗУ": "zu", "ХӨГ": "hog" };
+  const areaOfCode = code => CODE_AREA[(code.match(/^([А-ЯӨҮ]+)\d/) || [])[1]] || "";
+  const obsScale = area => area === "nsh" ? SCALES.social : SCALES.skill;
+  function outcomesOf(areaId, lv) {
+    const a = areaById(areaId);
+    return a ? a.subareas.flatMap(sub => sub.items.filter(it => it[lv]).map(it => ({ code: it[lv].code, text: it[lv].text, sub: sub.name }))) : [];
+  }
+  function obsForm(kid) {
+    const g = groupById(kid.groupId);
+    const o = state.obs || (state.obs = { area: "zu", lv: g ? g.ageKey : "dund", sel: {} });
+    const sc = obsScale(o.area);
+    return `<div class="obs-pick">
+      <div class="row wrap gap">
+        <label>Сургалтын чиглэл <select id="kObsArea">${PROGRAM_AREAS.map(a => `<option value="${a.id}" ${a.id === o.area ? "selected" : ""}>${a.name}</option>`).join("")}</select></label>
+        <label>Түвшин <select id="kObsLv">${AGE_KEYS.map(k => `<option value="${k}" ${k === o.lv ? "selected" : ""}>${AGE_GROUPS[k].level} (${AGE_GROUPS[k].name})</option>`).join("")}</select></label>
+        <span class="muted small">Ажигласан суралцахуйн үр дүнгээ сонгож, түвшинг тэмдэглэнэ үү.</span>
+      </div>
+      <div class="obs-list">
+        ${outcomesOf(o.area, o.lv).map(x => `<div class="obs-row">
+          <div class="obs-text"><b>${esc(x.code)}</b> ${esc(x.text)} <span class="muted small">· ${esc(x.sub)}</span></div>
+          <div class="levels">${[3, 2, 1].map(l => `<button class="lvbtn lv${l} ${o.sel[x.code] && o.sel[x.code].level === l ? "on" : ""}" data-obs="${esc(x.code)}" data-lv="${l}">${sc[l].name}</button>`).join("")}</div>
+        </div>`).join("")}
+      </div>
+      ${Object.keys(o.sel).length ? `<p class="small"><b>Сонгосон: ${Object.keys(o.sel).length}</b> — ${Object.keys(o.sel).map(esc).join(", ")}</p>` : ""}
+    </div>`;
+  }
+
+  /* Хүүхдийн бүх нотолгоо: ажиглалтын тэмдэглэл + бүтээлийн үнэлгээ */
+  function kidEvidence(kid) {
+    const ev = [];
+    (kid.notes || []).forEach(n => (n.obs || []).forEach(o => ev.push({ code: o.code, text: o.text, level: o.level, date: n.date || "", src: "Ажиглалт" })));
+    recordsOfKid(kid).forEach(r => (r.ratingDetail || []).forEach(d => {
+      const m = (d.code || "").match(/^([А-ЯӨҮ]+\d\.\d+[а-яөү])\.\s*(.*)$/);
+      if (m && d.level) ev.push({ code: m[1], text: m[2], level: d.level, date: r.date || "", src: "Бүтээл" });
+    }));
+    return ev.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  const pctOf = levels => Math.round(levels.reduce((a, v) => a + (v === 3 ? 1 : v === 2 ? .5 : 0), 0) / levels.length * 1000) / 10;
+  const bandOf = pct => RESULT_BANDS.findIndex(b => pct >= b.min);
+
+  /* Суралцахуйн үр дүн бүрээр ахицыг нэгтгэнэ */
+  function outcomeProgress(kid) {
+    const by = {};
+    kidEvidence(kid).forEach(e => { (by[e.code] = by[e.code] || { code: e.code, text: e.text, area: areaOfCode(e.code), list: [] }).list.push(e); });
+    const areas = {};
+    Object.values(by).sort((a, b) => a.code.localeCompare(b.code, "mn")).forEach(o => {
+      o.first = o.list[0].level; o.last = o.list[o.list.length - 1].level;
+      o.trend = o.last > o.first ? "up" : o.last < o.first ? "down" : "same";
+      (areas[o.area] = areas[o.area] || []).push(o);
+    });
+    return PROGRAM_AREAS.filter(a => areas[a.id]).map(a => {
+      const items = areas[a.id], pct = pctOf(items.map(o => o.last));
+      return { area: a, items, pct, band: bandOf(pct), up: items.filter(o => o.trend === "up").length };
+    });
+  }
+
+  function progressCard(kid) {
+    const prog = outcomeProgress(kid);
+    if (!prog.length) return `<p class="muted small">Ажиглалтын тэмдэглэлд суралцахуйн үр дүн сонгож үнэлэх, эсвэл бүтээлийг шалгуураар үнэлэхэд энд үр дүн бүрийн ахиц харагдана.</p>`;
+    const T = { up: "↑ ахисан", down: "↓ буурсан", same: "→ тогтвортой" };
+    return prog.map(p => {
+      const sc = obsScale(p.area.id);
+      return `<details class="op-area" open>
+        <summary><b>${esc(p.area.name)}</b> <span class="lvtag lv${RESULT_BANDS[p.band].tag}">${p.pct}% · ${RESULT_BANDS[p.band].name}</span>
+          <span class="muted small">${p.items.length} үр дүн ажигласан${p.up ? ` · ${p.up} нь ахисан` : ""}</span></summary>
+        <div class="table-wrap"><table class="op-table">
+          <tr><th>Суралцахуйн үр дүн</th><th>Ажиглалт (цаг хугацааны дарааллаар)</th><th>Одоогийн түвшин</th><th>Ахиц</th></tr>
+          ${p.items.map(o => `<tr>
+            <td><b>${esc(o.code)}</b> <span class="small">${esc(o.text)}</span></td>
+            <td><div class="op-dots">${o.list.map(e => `<span class="op-dot lv${e.level}" title="${esc(e.date || "огноогүй")} · ${esc(e.src)} · ${esc(sc[e.level].name)}">${esc((e.date || "—").slice(5) || "—")}</span>`).join("")}</div></td>
+            <td><span class="lvtag lv${o.last}">${esc(sc[o.last].name)}</span></td>
+            <td class="op-trend ${o.trend}">${o.list.length > 1 ? T[o.trend] : "—"}</td>
+          </tr>`).join("")}
+        </table></div>
+      </details>`;
+    }).join("");
   }
 
   /* Чиглэл бүрийн сүүлийн үнэлгээ */
@@ -1062,7 +1153,25 @@
     if (kid.notes && kid.notes.length) {
       out.push(p(run("Ажиглалт, ярилцлагын тэмдэглэл", { bold: true, size: 26 }), { spacing: { before: 240, after: 80 } }));
       kid.notes.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).forEach(n => {
-        out.push(p([run(`${n.date}${kid.birth ? " (" + ageText(kid.birth, n.date) + ")" : ""} · ${NOTE_TYPES[n.type] || n.type}: `, { bold: true }), run(n.text)]));
+        out.push(p([run(`${n.date}${kid.birth ? " (" + ageText(kid.birth, n.date) + ")" : ""} · ${NOTE_TYPES[n.type] || n.type}: `, { bold: true }), run(n.text || "")]));
+        (n.obs || []).forEach(o => out.push(p(run(`   • ${o.code}. ${o.text} — ${obsScale(areaOfCode(o.code))[o.level].name}`, { size: 20 }), { spacing: { after: 20 } })));
+      });
+    }
+    const prog = outcomeProgress(kid);
+    if (prog.length) {
+      out.push(p(run("Суралцахуйн үр дүнгийн ахиц", { bold: true, size: 26 }), { spacing: { before: 240, after: 80 } }));
+      const T = { up: "Ахисан", down: "Буурсан", same: "Тогтвортой" };
+      prog.forEach(pr => {
+        out.push(p(run(`${pr.area.name}: ${pr.pct}% — «${RESULT_BANDS[pr.band].name}» · ${RESULT_BANDS[pr.band].support}`, { bold: true }), { spacing: { before: 120, after: 60 } }));
+        const sc = obsScale(pr.area.id);
+        const rows = [new D.TableRow({ tableHeader: true, children: [
+          cell("Суралцахуйн үр дүн", { bold: true, shade: "E8EEF7", width: 46 }), cell("Ажиглалт", { bold: true, shade: "E8EEF7", width: 26 }),
+          cell("Одоогийн түвшин", { bold: true, shade: "E8EEF7", width: 16 }), cell("Ахиц", { bold: true, shade: "E8EEF7", width: 12 })] })];
+        pr.items.forEach(o => rows.push(row([
+          cell(`${o.code}. ${o.text}`, { size: 20 }),
+          cell(o.list.map(e => `${e.date || "—"}: ${sc[e.level].name}`).join("; "), { size: 18 }),
+          cell(sc[o.last].name), cell(o.list.length > 1 ? T[o.trend] : "—")])));
+        out.push(table(rows));
       });
     }
     recs.forEach(r => out.push(...recordToDocx(r, true)));
@@ -1136,7 +1245,12 @@
         ${recs.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.date)}</td><td>${esc(r.age)}</td><td>${esc(r.topic)}</td><td>${esc(actLabel(r))}</td><td>${esc(resultLabel(r.result))}</td></tr>`).join("")}
       </table>` : ""}
       ${kid.notes && kid.notes.length ? `<h2>Ажиглалт, ярилцлагын тэмдэглэл</h2>
-        ${kid.notes.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(n => `<p class="p-text"><b>${esc(n.date)} · ${esc(NOTE_TYPES[n.type] || n.type)}:</b> ${esc(n.text)}</p>`).join("")}` : ""}
+        ${kid.notes.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(n => `<p class="p-text"><b>${esc(n.date)} · ${esc(NOTE_TYPES[n.type] || n.type)}:</b> ${esc(n.text || "")}
+          ${(n.obs || []).map(o => `<br>• ${esc(o.code)}. ${esc(o.text)} — ${esc(obsScale(areaOfCode(o.code))[o.level].name)}`).join("")}</p>`).join("")}` : ""}
+      ${(() => { const pr = outcomeProgress(kid); const T = { up: "Ахисан", down: "Буурсан", same: "Тогтвортой" };
+        return pr.length ? `<h2>Суралцахуйн үр дүнгийн ахиц</h2>` + pr.map(x => `<p><b>${esc(x.area.name)}: ${x.pct}% — «${RESULT_BANDS[x.band].name}»</b></p>
+        <table class="p-rate"><tr><th>Суралцахуйн үр дүн</th><th>Ажиглалт</th><th>Одоо</th><th>Ахиц</th></tr>
+        ${x.items.map(o => `<tr><td>${esc(o.code)}. ${esc(o.text)}</td><td>${o.list.map(e => `${esc(e.date || "—")}: ${esc(obsScale(x.area.id)[e.level].name)}`).join("<br>")}</td><td>${esc(obsScale(x.area.id)[o.last].name)}</td><td>${o.list.length > 1 ? T[o.trend] : "—"}</td></tr>`).join("")}</table>`).join("") : ""; })()}
     </div>`;
   }
 
@@ -1541,11 +1655,25 @@
       renderKids();
       $("kBirth").focus();
     });
+    $("kidDetail").addEventListener("change", e => {
+      if (e.target.id === "kObsArea" || e.target.id === "kObsLv") {
+        state.obs.area = $("kObsArea").value; state.obs.lv = $("kObsLv").value;
+        renderKidDetail();
+      }
+    });
     $("kidDetail").addEventListener("click", async e => {
       const kid = kidById(state.kidId);
       if (!kid) return;
       const rec = e.target.closest("[data-rec]");
       if (rec) { const r = state.records.find(x => x.id === rec.dataset.rec); if (r) loadRecordToForm(r); return; }
+      const ob = e.target.closest("[data-obs]");
+      if (ob) {
+        const code = ob.dataset.obs, lv = +ob.dataset.lv, sel = state.obs.sel;
+        if (sel[code] && sel[code].level === lv) delete sel[code];
+        else sel[code] = { code, level: lv, text: (outcomesOf(state.obs.area, state.obs.lv).find(x => x.code === code) || {}).text || "" };
+        renderKidDetail();
+        return;
+      }
       const dn = e.target.closest("[data-delnote]");
       if (dn) {
         if (!confirm("Тэмдэглэлийг устгах уу?")) return;
@@ -1565,11 +1693,13 @@
       if (a === "print") printHtml(kidCoverPrintHtml(kid) + recordsOfKid(kid).map(recordToPrintHtml).join(""));
       if (a === "note") {
         const text = $("kNoteText").value.trim();
-        if (!text) { toast("Тэмдэглэлээ бичнэ үү."); $("kNoteText").focus(); return; }
+        const obs = Object.values((state.obs && state.obs.sel) || {});
+        if (!text && !obs.length) { toast("Тэмдэглэлээ бичих эсвэл суралцахуйн үр дүн сонгоно уу."); $("kNoteText").focus(); return; }
         kid.notes = kid.notes || [];
-        kid.notes.push({ id: uid(), date: $("kNoteDate").value || today(), type: $("kNoteType").value, text });
+        kid.notes.push({ id: uid(), date: $("kNoteDate").value || today(), type: $("kNoteType").value, text, obs });
         await saveChildren();
         $("kNoteText").value = "";
+        state.obs.sel = {};
         renderKidDetail();
         toast("Тэмдэглэл нэмэгдлээ");
       }

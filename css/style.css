@@ -524,3 +524,22 @@ body[data-age="beltgel"] .topbar { background: var(--age-beltgel); }
 .lic-box textarea { font-family: ui-monospace, Consolas, monospace; font-size: 13px; word-break: break-all; }
 .lic-art { font-size: 48px; line-height: 1; }
 .lic-msg { color: var(--coral); font-weight: 800; min-height: 1.4em; }
+
+/* ---------- Суралцахуйн үр дүнгээр ажиглах ---------- */
+.obs-pick { margin-top: 14px; border: 2.5px dashed var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.obs-pick label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 800; }
+.obs-list { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; padding-right: 4px; }
+.obs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--soft); border: 2px solid var(--line); border-radius: 14px; padding: 8px 10px; }
+.obs-text { flex: 1 1 300px; min-width: 0; font-size: 14px; }
+.obs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.op-area { margin-top: 10px; }
+.op-area summary { cursor: pointer; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-family: var(--font-display); font-size: 16px; }
+.op-table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 620px; margin-top: 8px; font-size: 13.5px; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; }
+.op-table th, .op-table td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1.5px solid var(--line); }
+.op-table tr:last-child td { border-bottom: 0; }
+.op-table th { background: var(--sun); color: #2b2a4c; }
+.op-dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.op-dot { font-size: 11px; font-weight: 900; padding: 1px 7px; border-radius: 10px; border: 1.5px solid var(--line); color: #2b2a4c; font-variant-numeric: tabular-nums; }
+.op-dot.lv3 { background: var(--mint); } .op-dot.lv2 { background: var(--sun); } .op-dot.lv1 { background: var(--coral); color: #fff; }
+.op-trend { font-weight: 900; white-space: nowrap; }
+.op-trend.up { color: var(--mint); } .op-trend.down { color: var(--coral); }
