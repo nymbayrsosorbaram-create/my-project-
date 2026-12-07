@@ -6,7 +6,7 @@
 <title>Хүүхдийн хөгжлийн ажиглалт</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: a warm, tidy teacher's tool
    IDEA the kindergarten development record book, each criterion stamped in one of three colours
@@ -102,7 +102,7 @@ label{font-size:14px;font-weight:800;display:grid;gap:4px}
 .gc .gn{font-size:22px;font-weight:900}
 .gc .big{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 .gst{display:flex;gap:20px;margin-top:6px}
-.reg{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr) 9rem 11rem 7rem minmax(0,10rem);gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.reg{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr) 9rem 11rem 8rem;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .reg.h{font-size:13px;font-weight:800;color:var(--mut)}
 .reg .age{font-variant-numeric:tabular-nums;white-space:nowrap}
 .dmb{display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) 11em;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -123,10 +123,74 @@ label{font-size:14px;font-weight:800;display:grid;gap:4px}
 @media(max-width:860px){.reg{grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr)}.reg.h{display:none}.reg>:nth-child(n+4){grid-column:2/-1}.reg .age::before{content:'Нас: '}.dmb{grid-template-columns:minmax(0,1fr) auto}.dmb .trk{grid-column:1/-1;grid-row:2}}
 @media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr) auto}.log li>span:first-child{grid-column:1/-1}table{font-size:13px}th,td{padding:6px 4px}.form,.grow{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 3.2em 3.6em}.bar .stk{grid-column:1/-1;grid-row:2}.bh{display:none}.crl li{grid-template-columns:2em minmax(0,1fr)}.crl .rb{grid-column:2}.kline{grid-template-columns:minmax(0,1fr) auto}.kline select{grid-column:1/-1;grid-row:2}.heat td.c{min-width:48px;font-size:15px}}
 @media(prefers-reduced-motion:no-preference){.stk i,.prog i{transition:width .4s}}
+
+/* ---------- cartoon skin: thick outlines, hard offset shadows, sky and hills */
+:root{--ol:light-dark(#2a2340,#05050a);--bg:light-dark(#fffdf6,#171827);--card:light-dark(#ffffff,#24263b);--line:light-dark(#e3ddf0,#3a3c55);--sky1:light-dark(#aee3ff,#1b2350);--sky2:light-dark(#e6f7ff,#2c3872);--hill1:light-dark(#9be07f,#2f6b3c);--hill2:light-dark(#62c25c,#245a31);--sunc:light-dark(#ffcf3f,#f4f1c9);--btn:light-dark(#7c5cff,#8f74ff);--yel:#ffcf3f}
+body{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--btn) 13%,transparent) 1.6px,transparent 1.8px);background-size:24px 24px}
+h1,h2,h3,nav a,button,.chip,.kpi b,.gc .gn,.gc .big,.tag,.dot,th,label,.legend{font-family:'Balsamiq Sans',Nunito,system-ui,sans-serif}
+h1{font-size:clamp(32px,5vw,54px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:26px;font-weight:700}
+.top{background:linear-gradient(var(--sky1),var(--sky2));position:relative;overflow:hidden;padding-bottom:124px;border-bottom:3px solid var(--ol)}
+.top .wrap{position:relative;z-index:1}
+.scene{position:absolute;left:0;bottom:0;width:100%;height:118px}
+.scene .o{stroke:var(--ol);stroke-width:3;stroke-linejoin:round}
+.kpi b{font-weight:700}
+nav a{background:var(--card);border:2.5px solid var(--ol);box-shadow:3px 3px 0 var(--ol);color:var(--ink);transition:transform .12s,box-shadow .12s}
+nav a:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ol)}
+nav a[aria-current]{background:var(--yel);color:#2a2340;border-color:var(--ol)}
+select,input,textarea{border:2.5px solid var(--ol);border-radius:14px;background:var(--card)}
+button{background:var(--btn);color:#fff;border:2.5px solid var(--ol);box-shadow:3px 3px 0 var(--ol);border-radius:14px;font-weight:700;transition:transform .1s,box-shadow .1s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ol)}
+button.ghost{background:var(--card);color:var(--ink);border:2.5px solid var(--ol)}
+button.warn{background:#ff6b5a;color:#fff}
+.rowbtn{background:none;border:0;box-shadow:none;color:var(--ink)}
+.rowbtn:active{transform:none}
+.seg{border:2.5px solid var(--ol);box-shadow:3px 3px 0 var(--ol);border-radius:14px}
+.seg button{border:0;box-shadow:none;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--yel);color:#2a2340}
+.chip{border:2.5px solid var(--ol);box-shadow:2px 2px 0 var(--ol);background:var(--card);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--btn);border-color:var(--ol);color:#fff}
+.rb button,.lvb button{border:2.5px solid var(--ol);box-shadow:2px 2px 0 var(--ol);background:var(--card);color:var(--ink)}
+.rb button[aria-pressed=true]{background:var(--c);border-color:var(--ol);color:#2a2340}
+.panel{border:2.5px solid var(--ol);box-shadow:5px 5px 0 var(--ol);border-radius:22px;background:var(--card)}
+.gc{border:2.5px solid var(--ol);box-shadow:5px 5px 0 var(--ol);border-radius:24px;background:var(--card);transition:transform .12s,box-shadow .12s}
+.gc:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ol)}
+.gc[aria-pressed=true]{background:color-mix(in srgb,var(--yel) 30%,var(--card));border-color:var(--ol);box-shadow:5px 5px 0 var(--ol)}
+.gc .gtop{display:flex;align-items:center;gap:12px}
+.gc .gi{flex:none;width:64px;height:64px}
+.gc .gn{font-weight:700}
+.heat td.c{border:4px solid var(--bg);border-radius:16px;box-shadow:inset 0 0 0 2px var(--ol)}
+.stk{border:2.5px solid var(--ol);height:26px;border-radius:13px}
+.tag,.dot{border:2px solid var(--ol)}
+.prog{border:2px solid var(--ol);height:14px;border-radius:7px;background:var(--card)}
+.prog i{background:var(--btn)}
+.trk::before{height:3px;background:var(--ol);opacity:.25}
+.trk i{border:2.5px solid var(--ol);width:22px;height:22px;margin-left:-11px;top:4px}
+.toast{border:2.5px solid var(--ol);box-shadow:4px 4px 0 var(--ol);border-radius:16px}
+.toast button{box-shadow:none}
+.ph img{border:2.5px solid var(--ol)}
+.ph .x{box-shadow:none;border:2px solid var(--ol)}
+.empty{border:3px dashed color-mix(in srgb,var(--ol) 35%,transparent);border-radius:20px}
+.gc .prog i{background:var(--btn)}
+@media(prefers-reduced-motion:no-preference){.sunr{transform-origin:110px 48px;animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+@media print{body{background-image:none}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><svg class="scene" viewBox="0 0 1200 118" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g class="sunr"><line x1="110" y1="48" x2="156.0" y2="48.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="149.8" y2="71.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="133.0" y2="87.8" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="110.0" y2="94.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="87.0" y2="87.8" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="70.2" y2="71.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="64.0" y2="48.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="70.2" y2="25.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="87.0" y2="8.2" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="110.0" y2="2.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="133.0" y2="8.2" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="149.8" y2="25.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/></g>
+  <circle cx="110" cy="48" r="28" fill="var(--sunc)" class="o"/>
+  <circle cx="101" cy="44" r="3" fill="var(--ol)"/><circle cx="119" cy="44" r="3" fill="var(--ol)"/><path d="M100 54q10 8 20 0" fill="none" class="o"/>
+  <g class="o" fill="#fff"><path d="M330 46a16 16 0 0 1 28-10a20 20 0 0 1 36 6a13 13 0 0 1 4 26h-64a12 12 0 0 1-4-22z"/><path d="M820 30a13 13 0 0 1 23-8a17 17 0 0 1 30 5a11 11 0 0 1 3 21h-53a10 10 0 0 1-3-18z"/></g>
+  <path d="M-10 118V86q120-40 260-14t300-6t330 2t330-10V118z" fill="var(--hill1)" class="o"/>
+  <g class="o"><rect x="900" y="58" width="96" height="40" rx="6" fill="#fff"/><path d="M892 60q56-40 112 0z" fill="#fff"/><path d="M940 30l8 0l4 10h-16z" fill="#ff8a5c"/><rect x="936" y="72" width="24" height="26" rx="3" fill="#ff8a5c"/>
+   <path d="M900 74h96" fill="none"/></g>
+  <g class="o"><rect x="1074" y="62" width="12" height="38" fill="#b67a4a"/><circle cx="1080" cy="50" r="26" fill="var(--hill2)"/></g>
+  <g class="o"><rect x="560" y="72" width="34" height="34" rx="4" fill="#ff6b5a"/><rect x="598" y="72" width="34" height="34" rx="4" fill="#5aa9ff"/><rect x="579" y="38" width="34" height="34" rx="4" fill="#ffcf3f"/></g>
+  <path d="M-10 118v-12q200-26 420-6t420-4t380 0V118z" fill="var(--hill2)" class="o"/>
+  <g fill="#fff" class="o"><circle cx="240" cy="104" r="5"/><circle cx="270" cy="108" r="5"/><circle cx="700" cy="106" r="5"/><circle cx="760" cy="102" r="5"/><circle cx="1140" cy="104" r="5"/></g>
+  <g fill="#ffcf3f"><circle cx="240" cy="104" r="2.2"/><circle cx="270" cy="108" r="2.2"/><circle cx="700" cy="106" r="2.2"/><circle cx="760" cy="102" r="2.2"/><circle cx="1140" cy="104" r="2.2"/></g>
+</svg><div class="wrap">
   <div class="toprow">
     <div><h1>Хүүхдийн хөгжлийн ажиглалт</h1><p class="lead" id="lead"></p></div>
     <div class="kpis" id="kpis"></div>
@@ -244,6 +308,11 @@ const kfull=k=>k?((k.ovog?k.ovog.trim()+' ':'')+k.name):'';
 function age(b){if(!b)return '';const[y,m,d]=b.split('-').map(Number),n=new Date();let mo=(n.getFullYear()-y)*12+(n.getMonth()+1-m);if(n.getDate()<d)mo--;return mo<0?'':`${Math.floor(mo/12)} нас ${mo%12} сар`}
 const PCOL={g:'#9a97ad',y:'var(--r2)',e:'var(--r3)'};
 const SEX={m:'Эрэгтэй',f:'Эмэгтэй'};
+const GI={1:`<circle cx="32" cy="37" r="21" fill="#ffd84d"/><path d="M26 15q6-8 8 1q4-6 6 2" fill="none"/><ellipse cx="17" cy="40" rx="6" ry="9" fill="#ffc21f"/><circle cx="25" cy="33" r="2.8" fill="var(--ol)" stroke="none"/><circle cx="39" cy="33" r="2.8" fill="var(--ol)" stroke="none"/><path d="M28 39h8l-4 6z" fill="#ff8a3d"/>`,
+ 2:`<ellipse cx="23" cy="16" rx="6" ry="14" fill="#fff"/><ellipse cx="41" cy="16" rx="6" ry="14" fill="#fff"/><circle cx="32" cy="40" r="19" fill="#fff"/><circle cx="25" cy="36" r="2.8" fill="var(--ol)" stroke="none"/><circle cx="39" cy="36" r="2.8" fill="var(--ol)" stroke="none"/><ellipse cx="32" cy="43" rx="3.5" ry="2.5" fill="#ff8fab"/><circle cx="20" cy="45" r="3" fill="#ffc7d3" stroke="none"/><circle cx="44" cy="45" r="3" fill="#ffc7d3" stroke="none"/>`,
+ 3:`<circle cx="15" cy="20" r="8" fill="#c98a55"/><circle cx="49" cy="20" r="8" fill="#c98a55"/><circle cx="32" cy="36" r="21" fill="#c98a55"/><ellipse cx="32" cy="43" rx="10" ry="8" fill="#f2d2b0"/><ellipse cx="32" cy="40" rx="4" ry="3" fill="var(--ol)" stroke="none"/><circle cx="24" cy="31" r="2.8" fill="var(--ol)" stroke="none"/><circle cx="40" cy="31" r="2.8" fill="var(--ol)" stroke="none"/>`,
+ 4:`<path d="M14 18l6 8M50 18l-6 8" fill="none"/><ellipse cx="32" cy="37" rx="21" ry="23" fill="#8f6bff"/><circle cx="24" cy="31" r="8" fill="#fff"/><circle cx="40" cy="31" r="8" fill="#fff"/><circle cx="25" cy="31" r="3.4" fill="var(--ol)" stroke="none"/><circle cx="39" cy="31" r="3.4" fill="var(--ol)" stroke="none"/><path d="M29 39h6l-3 5z" fill="#ffb03b"/><path d="M22 50q10 6 20 0" fill="none"/>`};
+const gIcon=l=>`<svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><g stroke="var(--ol)" stroke-width="3" stroke-linejoin="round">${GI[l]||GI[1]}</g></svg>`;
 const okSrc=s=>typeof s==='string'&&(/^data:image\/(jpeg|png|webp|gif);base64,/.test(s)||s.startsWith('/_blob/')||s.startsWith('https://'));
 const phHtml=(arr,del)=>arr&&arr.length?`<div class="phs">${arr.filter(okSrc).map((s,i)=>`<span class="ph"><img src="${esc(s)}" alt="Ажиглалтын зураг" data-act="zoom" loading="lazy">${del?`<button class="x" data-act="phdel" data-i="${i}" aria-label="Зураг хасах">×</button>`:''}</span>`).join('')}</div>`:'';
 async function shrink(file,max){const u=URL.createObjectURL(file),img=new Image();try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=u})}finally{URL.revokeObjectURL(u)}
@@ -443,7 +512,7 @@ function vHevleh(){
 
 function vBulag(){
   const gs=S.groups.map(g=>{const ks=kidsOf(g.id),T=tally(ks,'g'),nn=S.notes.filter(x=>ks.some(k=>k.id===x.kid)).length;
-    return `<button class="gc" data-act="pickg" data-id="${esc(g.id)}" aria-pressed="${g.id===ui.g}"><span class="gn">${esc(g.name)}</span><span class="mut">${ROM[g.lvl]} түвшин${g.age?' · '+esc(g.age):''}${g.teacher?' · '+esc(g.teacher):''}</span>
+    return `<button class="gc" data-act="pickg" data-id="${esc(g.id)}" aria-pressed="${g.id===ui.g}"><span class="gtop">${gIcon(g.lvl)}<span><span class="gn">${esc(g.name)}</span><br><span class="mut small">${ROM[g.lvl]} түвшин${g.age?' · '+esc(g.age):''}</span></span></span><span class="mut small">${g.teacher?'Багш '+esc(g.teacher):'&nbsp;'}</span>
       <span class="gst"><span><span class="big">${ks.length}</span><br><span class="small">хүүхэд</span></span><span><span class="big">${pc(T.ach)}</span><br><span class="small">гарааны хүрсэн</span></span><span><span class="big">${nn}</span><br><span class="small">тэмдэглэл</span></span></span>
       <span class="prog"><i style="width:${T.done*100}%"></i></span><span class="small mut">Гарааны үнэлгээ ${pc(T.done)} хийгдсэн</span></button>`}).join('');
   const g=grp(ui.g);
@@ -465,13 +534,12 @@ function vBurtgel(){
   const ks=kidsOf(g.id);
   const rows=ks.map((k,i)=>`<div class="reg"><span class="mut">${i+1}</span><input data-kf="ovog" data-id="${esc(k.id)}" value="${esc(k.ovog||'')}" placeholder="Овог" aria-label="Овог"><input data-kf="name" data-id="${esc(k.id)}" value="${esc(k.name)}" aria-label="Нэр">
     <select data-kf="sex" data-id="${esc(k.id)}" aria-label="Хүйс"><option value="">Хүйс</option>${Object.keys(SEX).map(s=>`<option value="${s}"${k.sex===s?' selected':''}>${SEX[s]}</option>`).join('')}</select>
-    <input type="date" data-kf="born" data-id="${esc(k.id)}" value="${esc(k.born||'')}" max="${today()}" aria-label="Төрсөн огноо"><span class="age">${age(k.born)||'–'}</span>
-    <select data-kf="gid" data-id="${esc(k.id)}" aria-label="Бүлэг">${S.groups.map(x=>`<option value="${esc(x.id)}"${x.id===g.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('');
+    <input type="date" data-kf="born" data-id="${esc(k.id)}" value="${esc(k.born||'')}" max="${today()}" aria-label="Төрсөн огноо"><span class="age">${age(k.born)||'–'}</span></div>`).join('');
   const nm=ks.filter(k=>k.sex==='m').length,nf=ks.filter(k=>k.sex==='f').length;
   return `<section class="sec"><div class="sech"><h2>Хүүхдийн бүртгэл: ${esc(g.name)}</h2><span class="mut small">${ks.length} хүүхэд · ${nm} эрэгтэй, ${nf} эмэгтэй · өөрчлөлт шууд хадгалагдана</span></div>
-   <div class="panel"><div class="reg h"><span>№</span><span>Овог</span><span>Нэр</span><span>Хүйс</span><span>Төрсөн огноо</span><span>Нас</span><span>Бүлэг</span></div>${rows||'<div class="empty" style="margin:12px 0">Хүүхэд бүртгэгдээгүй байна.</div>'}
+   <div class="panel"><div class="reg h"><span>№</span><span>Овог</span><span>Нэр</span><span>Хүйс</span><span>Төрсөн огноо</span><span>Нас</span></div>${rows||'<div class="empty" style="margin:12px 0">Хүүхэд бүртгэгдээгүй байна.</div>'}
    <h3 style="margin-top:20px">Шинэ хүүхэд бүртгэх</h3>
-   <div class="reg"><span class="mut">+</span><input id="aov" placeholder="Овог" aria-label="Шинэ хүүхдийн овог"><input id="anm" placeholder="Нэр" aria-label="Шинэ хүүхдийн нэр"><select id="asx" aria-label="Шинэ хүүхдийн хүйс"><option value="">Хүйс</option><option value="m">Эрэгтэй</option><option value="f">Эмэгтэй</option></select><input type="date" id="abd" max="${today()}" aria-label="Шинэ хүүхдийн төрсөн огноо"><span></span><button data-act="addk">Бүртгэх</button></div>
+   <div class="reg"><span class="mut">+</span><input id="aov" placeholder="Овог" aria-label="Шинэ хүүхдийн овог"><input id="anm" placeholder="Нэр" aria-label="Шинэ хүүхдийн нэр"><select id="asx" aria-label="Шинэ хүүхдийн хүйс"><option value="">Хүйс</option><option value="m">Эрэгтэй</option><option value="f">Эмэгтэй</option></select><input type="date" id="abd" max="${today()}" aria-label="Шинэ хүүхдийн төрсөн огноо"><button data-act="addk">Бүртгэх</button></div>
    <p class="small mut" style="margin:10px 0 0">Хүүхдийг устгах бол “Үр дүн” эсвэл “Ахиц” алхамд нэр дээр нь дарж хувийн хуудсыг нээнэ.</p></div></section>`;
 }
 
