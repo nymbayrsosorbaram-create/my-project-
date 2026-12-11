@@ -459,7 +459,7 @@ function sheet(k,p){
    <div class="sig"><span>Багш: ____________________</span><span>Эцэг эх: ____________________</span></div>`:''}</article>`;
 }
 const SECS=[['kpi','Үзүүлэлт, график'],['lo','Суралцахуйн үр дүн бүрээр'],['sc','Үнэлгээний гурван хүрээ'],['dg','Дүгнэлт, тэмдэглэл'],['nt','Ажиглалт, ярилцлага'],['ph','Зурагтай']];
-const SECFOR={a79:['sc','dg','ph'],prog:['kpi','lo','sc','dg','nt','ph'],cls:['kpi','lo','sc','dg']};
+const SECFOR={a79:['sc','dg','ph'],prog:['kpi','lo','sc','dg','nt','ph'],cls:['kpi','lo','sc','dg','ph']};
 const on=k=>(ui.sec??={})[k]!==false;
 const I_PRN='<svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="8" width="28" height="18" rx="3" fill="#fff" stroke="#4b3f8f" stroke-width="4"/><rect x="8" y="24" width="48" height="24" rx="6" fill="#8f7cf0" stroke="#4b3f8f" stroke-width="4"/><rect x="18" y="38" width="28" height="18" rx="3" fill="#fff" stroke="#4b3f8f" stroke-width="4"/><circle cx="47" cy="32" r="3" fill="#ffd34e"/></svg>';
 const sheetHead=(k,g,title,sub)=>`<table class="hd" style="border:0;width:100%;margin:0 0 6px"><tr>${on('ph')&&okSrc(k.photo)?`<td style="border:0;width:92px;padding:0 14px 0 0"><img src="${esc(k.photo)}" width="80" height="80" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #2aa384"></td>`:''}<td style="border:0;padding:0"><p class="ttl" style="margin:0;font-size:12px;color:#666;text-transform:uppercase;letter-spacing:.06em">${title}</p><h2 style="color:#1f7f66;margin:2px 0 4px">${esc(kfull(k))}</h2><p class="sub" style="margin:0">${esc(g?.name||'')} (${ROM[g?.lvl]} түвшин) · ${k.sex==='f'?'Охин':k.sex==='m'?'Хүү':''}${k.born?' · '+age(k.born)+' · төрсөн '+dfmt(k.born):''}</p><p class="sub" style="margin:0">${S.org?esc(S.org)+' · ':''}Багш: ${esc(g?.teacher||'')} · ${sub}</p></td></tr></table><hr style="border:0;border-top:3px solid #2aa384;margin:8px 0 12px">`;
@@ -499,13 +499,30 @@ function clsSheet(g){
    ${on('kpi')&&se.length?`<table><thead><tr><th>Сар</th><th class="m">Хүрсэн %</th><th style="width:55%">Ангийн ахиц</th></tr></thead><tbody>${se.map(x=>`<tr><td>${MNm(x.m)} (${x.m.slice(0,4)})</td><td class="m">${pc(x.v)}</td><td>${hb(x.v)}</td></tr>`).join('')}</tbody></table>`:''}
    ${on('kpi')?`<table><thead><tr><th>Хөгжлийн төлөв (ажиглалтаар)</th><th class="m">Хүүхэд</th><th class="m">Хувь</th><th style="width:40%">График</th></tr></thead><tbody>${[3,2,1].map(s=>`<tr><td>${s===3?'Түвшиндээ хүрсэн':RN[s]}</td><td class="m">${stc[s]}</td><td class="m">${pc(ks.length?stc[s]/ks.length:null)}</td><td>${hb(ks.length?stc[s]/ks.length:null,RCH[s])}</td></tr>`).join('')}${stc[0]?`<tr><td>Тэмдэглэлгүй</td><td class="m">${stc[0]}</td><td class="m">${pc(stc[0]/ks.length)}</td><td></td></tr>`:''}</tbody></table>`:''}
    ${on('lo')?`<table><thead><tr><th class="n">№</th><th>Хүүхэд</th><th class="m">Гарааны %</th><th class="m">Ажиглалт %</th><th class="m">Ахиц</th><th style="width:26%">График</th></tr></thead><tbody>
-   ${ks.map((k,i)=>{const x=loStat([k],'',''),G=tally([k],'g');return `<tr><td class="n">${i+1}</td><td>${esc(kfull(k))}</td><td class="m">${pc(G.ach)}</td><td class="m">${pc(x.ach)}</td><td class="m">${gtxt(gain(series([k])))}</td><td>${hb(x.ach)}</td></tr>`}).join('')}</tbody></table>`:''}
+   ${ks.map((k,i)=>{const x=loStat([k],'',''),G=tally([k],'g');return `<tr><td class="n">${i+1}</td><td>${on('ph')&&okSrc(k.photo)?`<img src="${esc(k.photo)}" width="30" height="30" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">`:''}${esc(kfull(k))}</td><td class="m">${pc(G.ach)}</td><td class="m">${pc(x.ach)}</td><td class="m">${gtxt(gain(series([k])))}</td><td>${hb(x.ach)}</td></tr>`}).join('')}</tbody></table>`:''}
    ${on('dg')?`<p><b>Дүгнэлт:</b> Анги нийтдээ суралцахуйн үр дүнгийн ${pc(L.ach)}-д бие даан хүрсэн${d!=null?`, эхний сараас ${gtxt(d)} ${d>0?'ахисан':d<0?'буурсан':'хэвээр'}`:''}. Түвшиндээ хүрсэн ${stc[3]}, хөгжиж буй ${stc[2]}, дэмжлэг хэрэгтэй ${stc[1]} хүүхэд байна.</p>
    <div class="sig"><span>Багш: ____________________</span><span>Эрхлэгч: ____________________</span></div>`:''}</article>`;
 }
 const RT={a79:'Гарааны үнэлгээний хуудас (А/79)',prog:'Хүүхдийн ахицын тайлан',cls:'Ангийн нийт хөгжлийн тайлан'};
 function repList(){const g=grp(ui.g),ks=kidsOf(g.id),rt=RT[ui.rt]?ui.rt:'prog';if(rt==='cls')return[clsSheet(g)];
   const list=ui.hk==='all'?ks:ks.filter(k=>k.id===ui.hk);return list.map(k=>rt==='a79'?sheet(k,'g'):progSheet(k))}
+/* Word opens a .doc saved as MHTML (web archive) with the pictures packed inside */
+async function wordMht(html){
+  const srcs=[...new Set([...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map(m=>m[1].replace(/&amp;/g,'&')))];
+  if(!srcs.length)return html;
+  const toB64=async s=>{if(s.startsWith('data:')){const m=s.match(/^data:([^;,]+);base64,(.*)$/);if(m)return[m[1],m[2]]}
+    const bl=await (await fetch(s)).blob();const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(bl)});const m=d.match(/^data:([^;,]+);base64,(.*)$/);return[m[1]||'image/jpeg',m[2]]};
+  const wrap=s=>s.replace(/.{1,76}/g,'$&\r\n');
+  const B='----=_AjiglaltPart_'+Date.now(),parts=[];let body=html.replace(/^\ufeff/,'');
+  for(let i=0;i<srcs.length;i++){try{const[mime,b64]=await toB64(srcs[i]);const loc='file:///C:/ajiglalt/img'+i+'.'+(mime.split('/')[1]||'jpg').replace('jpeg','jpg');
+    body=body.split('src="'+esc(srcs[i])+'"').join('src="'+loc+'"');parts.push('--'+B+'\r\nContent-Type: '+mime+'\r\nContent-Transfer-Encoding: base64\r\nContent-Location: '+loc+'\r\n\r\n'+wrap(b64))}catch(e){}}
+  /* quoted-printable, as Word itself writes web archives */
+  const qp=s=>{const u=new TextEncoder().encode(s.replace(/\r?\n/g,'\n'));let out='',line='';const H='0123456789ABCDEF';
+    const push=tok=>{if(line.length+tok.length>75){out+=line+'=\r\n';line=''}line+=tok};
+    for(const c of u){if(c===10){out+=line+'\r\n';line='';continue}push(c>=33&&c<=126&&c!==61||c===32?String.fromCharCode(c):'='+H[c>>4]+H[c&15])}
+    return out+line};
+  return 'MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="'+B+'"; type="text/html"\r\n\r\n--'+B+'\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: quoted-printable\r\nContent-Location: file:///C:/ajiglalt/tailan.htm\r\n\r\n'+qp(body.replace(/<meta charset="utf-8">/,'<meta http-equiv="Content-Type" content="text/html; charset=utf-8">'))+'\r\n'+parts.join('')+'--'+B+'--\r\n';
+}
 async function saveFile(name,data,type){
   if(dl){try{await dl.save({filename:name,data});toast('Татагдлаа: '+name)}catch(e){toast('Татаж чадсангүй')}return}
   if(!window.claude){const u=URL.createObjectURL(new Blob([data],{type}));const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
@@ -894,7 +911,7 @@ document.addEventListener('click',e=>{
     const base=(one?kfull(one):g.name)+'-'+({a79:'garaany-unelgee',prog:'ahits',cls:'angiin-tailan'}[ui.rt]||'tailan');
     if(a==='word'){const body=repList().join('<br clear="all" style="page-break-before:always">').replace(/<table>/g,'<table border="1" cellspacing="0" cellpadding="4" width="100%" style="border-collapse:collapse;width:100%;margin:8px 0">').replace(/<th/g,'<th bgcolor="#eeeeee"').replace(/<tr class="sc">/g,'<tr class="sc" bgcolor="#f3f3f3">').replace(/<\/?(thead|tbody)>/g,'');
       const doc='\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(RT[ui.rt])+'</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page{size:21cm 29.7cm;margin:1.8cm}body{font-family:Arial,sans-serif}'+SHEETCSS+'.sheet{border:0;padding:0;min-width:0}</style></head><body>'+body+'</body></html>';
-      saveFile(base+'.doc',doc,'application/msword');return}
+      toast('Word файл бэлдэж байна…');wordMht(doc).then(s=>saveFile(base+'.doc',s,'application/msword')).catch(()=>saveFile(base+'.doc',doc,'application/msword'));return}
     const html='<!DOCTYPE html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(g.name)+' — '+esc(RT[ui.rt])+'</title><style>body{margin:0;padding:16px;background:#f3f3f3}'+SHEETCSS+'</style></head><body>'+repList().join('')+'</body></html>';
     saveFile(base+'.html',html,'text/html');return}
   if(a==='mode'){ui.mode=b.dataset.m;keepUi();rerender();return}
