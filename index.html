@@ -261,6 +261,11 @@ label.av::after{background:var(--acc);color:#fff;border:2px solid var(--card)}
 .kc .ef input,.kc .ef select{min-height:40px;font-size:15px;width:100%}
 .kc.addc{border-left-style:dashed}
 @media print{body::before{display:none}}
+.pbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 16px;margin-top:14px}
+.pbar select{min-height:44px;flex:1 1 14em;max-width:24em}
+.ckbar{gap:8px 18px}
+.ck{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;cursor:pointer}
+.ck input{width:18px;height:18px;min-height:0;accent-color:var(--acc);margin:0}
 .fbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 18px;margin-top:18px}
 .fbar select{min-height:40px;font-size:15px}
 .nlist{display:grid;gap:16px;margin-top:18px}
@@ -439,23 +444,26 @@ const SHEETCSS=`.sheet{background:#fff;color:#111;font:13px/1.4 Nunito,Arial,san
 .sheet h2{font-size:20px;margin:0 0 4px;color:#111;letter-spacing:0}.sheet .sub{margin:0 0 10px;color:#444}
 .sheet table{width:100%;border-collapse:collapse;margin:8px 0}.sheet td,.sheet th{border:1px solid #888;padding:4px 6px;color:#111;text-align:left;font-size:12.5px}
 .sheet th{background:#eee;font-weight:800}.sheet .m{text-align:center;width:5.8em}.sheet .n{text-align:right;width:4em}.sheet .sc td{background:#f6f6f6;font-weight:800}
-.sheet .meta td{border:0;padding:2px 0;font-size:13px}.sheet .sig{margin-top:30px;display:flex;justify-content:space-between;gap:24px}
+.sheet .meta td{border:0;padding:2px 0;font-size:13px}.sheet h3.st{font-size:15px;color:#1f7f66;margin:14px 0 4px;border-bottom:1px solid #cfe9df;padding-bottom:3px}.sheet .hd td{border:0;vertical-align:middle}.sheet .kp td{border:1px solid #ddd}.sheet .sig{margin-top:30px;display:flex;justify-content:space-between;gap:24px}
 @media print{.sheet{border:0;margin:0;padding:0;max-width:none;min-width:0;page-break-after:always;border-radius:0}}`;
 function sheet(k,p){
   const g=grp(k.gid),cr=crit(k),mk=marks(p,k.id),T=tally([k],p),st=status(T);
   const row=(sc)=>cr.map(([s,tx],j)=>s!==sc?'':`<tr><td class="n">${j+1}</td><td>${esc(tx)}</td>${[3,2,1].map(v=>`<td class="m">${mk[j]===v?'✓':''}</td>`).join('')}</tr>`).join('');
-  return `<article class="sheet"><h2>${PN[p]} үнэлгээний хуудас</h2><p class="sub">А/79 журам · Суралцагчийн хөгжлийн үнэлгээний шалгуур, ${ROM[g?.lvl]} түвшин</p>
-   <table class="meta"><tr><td>Овог, нэр: <b>${esc(kfull(k))}</b></td><td>Хүйс: <b>${SEX[k.sex]||'—'}</b></td></tr>
-   <tr><td>Төрсөн огноо: <b>${k.born?esc(k.born.split('-').join('.'))+' ('+age(k.born)+')':'—'}</b></td><td>Бүлэг: <b>${esc(g?.name||'')}</b></td></tr>
-   <tr><td>Багш: <b>${esc(g?.teacher||'')}</b></td><td>Огноо: <b>${today().split('-').join('.')}</b></td></tr></table>
+  return `<article class="sheet">${sheetHead(k,g,'Гарааны үнэлгээний хуудас · А/79 журам','Суралцагчийн хөгжлийн үнэлгээний шалгуур, '+today().split('-').join('.'))}
    <table><thead><tr><th class="n">№</th><th>Шалгуур</th><th class="m">Хүрсэн</th><th class="m">Хөгжиж буй</th><th class="m">Дэмжлэг хэрэгтэй</th></tr></thead><tbody>
    ${Object.keys(SC).map(s=>`<tr class="sc"><td colspan="5">${SC[s]}</td></tr>${row(s)}`).join('')}</tbody></table>
-   <table><thead><tr><th>Хүрээ</th><th class="m">Хүрсэн</th><th class="m">Хөгжиж буй</th><th class="m">Дэмжлэг хэрэгтэй</th><th class="m">Хүрсэн %</th></tr></thead><tbody>
-   ${[...Object.keys(SC),''].map(s=>{const x=tally([k],p,s||undefined);return `<tr${s?'':' class="sc"'}><td>${s?SC[s]:'Нийт'}</td><td class="m">${x.c[3]}</td><td class="m">${x.c[2]}</td><td class="m">${x.c[1]}</td><td class="m">${pc(x.ach)}</td></tr>`}).join('')}</tbody></table>
-   <p><b>Дүгнэлт:</b> ${T.n?(st===3?'Түвшиндээ хүрсэн':st===2?'Хөгжиж буй':'Дэмжлэг хэрэгтэй')+` (${T.n}/${T.tot} шалгуур үнэлсэн)`:'Үнэлгээ хийгдээгүй'}.</p>
+   ${on('sc')?`<table><thead><tr><th>Хүрээ</th><th class="m">Хүрсэн</th><th class="m">Хөгжиж буй</th><th class="m">Дэмжлэг хэрэгтэй</th><th class="m">Хүрсэн %</th></tr></thead><tbody>
+   ${[...Object.keys(SC),''].map(s=>{const x=tally([k],p,s||undefined);return `<tr${s?'':' class="sc"'}><td>${s?SC[s]:'Нийт'}</td><td class="m">${x.c[3]}</td><td class="m">${x.c[2]}</td><td class="m">${x.c[1]}</td><td class="m">${pc(x.ach)}</td></tr>`}).join('')}</tbody></table>`:''}
+   ${on('dg')?`<p><b>Дүгнэлт:</b> ${T.n?(st===3?'Түвшиндээ хүрсэн':st===2?'Хөгжиж буй':'Дэмжлэг хэрэгтэй')+` (${T.n}/${T.tot} шалгуур үнэлсэн)`:'Үнэлгээ хийгдээгүй'}.</p>
    ${S.n?.[p]?.[k.id]?`<p><b>Багшийн тэмдэглэл:</b> ${esc(S.n[p][k.id])}</p>`:''}
-   <div class="sig"><span>Багш: ____________________</span><span>Эцэг эх: ____________________</span></div></article>`;
+   <div class="sig"><span>Багш: ____________________</span><span>Эцэг эх: ____________________</span></div>`:''}</article>`;
 }
+const SECS=[['kpi','Үзүүлэлт, график'],['lo','Суралцахуйн үр дүн бүрээр'],['sc','Үнэлгээний гурван хүрээ'],['dg','Дүгнэлт, тэмдэглэл'],['nt','Ажиглалт, ярилцлага'],['ph','Зурагтай']];
+const SECFOR={a79:['sc','dg','ph'],prog:['kpi','lo','sc','dg','nt','ph'],cls:['kpi','lo','sc','dg']};
+const on=k=>(ui.sec??={})[k]!==false;
+const I_PRN='<svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="8" width="28" height="18" rx="3" fill="#fff" stroke="#4b3f8f" stroke-width="4"/><rect x="8" y="24" width="48" height="24" rx="6" fill="#8f7cf0" stroke="#4b3f8f" stroke-width="4"/><rect x="18" y="38" width="28" height="18" rx="3" fill="#fff" stroke="#4b3f8f" stroke-width="4"/><circle cx="47" cy="32" r="3" fill="#ffd34e"/></svg>';
+const sheetHead=(k,g,title,sub)=>`<table class="hd" style="border:0;width:100%;margin:0 0 6px"><tr>${on('ph')&&okSrc(k.photo)?`<td style="border:0;width:92px;padding:0 14px 0 0"><img src="${esc(k.photo)}" width="80" height="80" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #2aa384"></td>`:''}<td style="border:0;padding:0"><p class="ttl" style="margin:0;font-size:12px;color:#666;text-transform:uppercase;letter-spacing:.06em">${title}</p><h2 style="color:#1f7f66;margin:2px 0 4px">${esc(kfull(k))}</h2><p class="sub" style="margin:0">${esc(g?.name||'')} (${ROM[g?.lvl]} түвшин) · ${k.sex==='f'?'Охин':k.sex==='m'?'Хүү':''}${k.born?' · '+age(k.born)+' · төрсөн '+dfmt(k.born):''}</p><p class="sub" style="margin:0">${S.org?esc(S.org)+' · ':''}Багш: ${esc(g?.teacher||'')} · ${sub}</p></td></tr></table><hr style="border:0;border-top:3px solid #2aa384;margin:8px 0 12px">`;
+const kpiBox=a=>`<table class="kp" cellspacing="6" style="width:100%;border-collapse:separate;border-spacing:8px 0;margin:4px 0 10px"><tr>${a.map(([l,v])=>`<td style="border:1px solid #ddd;border-radius:10px;padding:8px 10px;background:#fafafa;width:${100/a.length}%"><div style="font-size:10.5px;font-weight:800;color:#666;letter-spacing:.05em">${l}</div><div style="font-size:20px;font-weight:800;margin-top:2px">${v}</div></td>`).join('')}</tr></table>`;
 const RCH=['#ccc','#e8735a','#f2b43c','#3fae6b'];
 const hb=(v,c)=>{if(v==null)return '<span style="color:#777">–</span>';const n=Math.round(v*10);return `<span style="color:${c||RCH[3]};font-size:11px;letter-spacing:-1px;white-space:nowrap">${'█'.repeat(n)}</span><span style="color:#e2e2e2;font-size:11px;letter-spacing:-1px;white-space:nowrap">${'█'.repeat(10-n)}</span>`};
 const metaT=(k,g)=>`<table class="meta"><tr><td>Овог, нэр: <b>${esc(kfull(k))}</b></td><td>Хүйс: <b>${SEX[k.sex]||'—'}</b></td></tr>
@@ -464,34 +472,36 @@ const metaT=(k,g)=>`<table class="meta"><tr><td>Овог, нэр: <b>${esc(kfull
 function progSheet(k){
   const g=grp(k.gid),os=LO.o[g?.lvl]||[],subs=LO.s.filter(s=>os.some(o=>o[1]===s.id)),se=series([k]),d=gain(se),L=loStat([k],'',''),G=tally([k],'g');
   const sr=subs.map(s=>({s,x:loStat([k],s.id,'')})).filter(r=>r.x.n),best=sr.slice().sort((a,b)=>b.x.ach-a.x.ach)[0],weak=sr.filter(r=>r.x.ach<.5);
-  const ns=S.notes.filter(x=>x.kid===k.id).sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
-  return `<article class="sheet"><h2>Хүүхдийн ахиц, хөгжлийн тайлан</h2><p class="sub">Ажиглалт, ярилцлага (суралцахуйн үр дүн) ба гарааны үнэлгээ (А/79 журам), ${ROM[g?.lvl]} түвшин</p>${metaT(k,g)}
-   <table><thead><tr><th>Гарааны үнэлгээ (А/79)</th><th class="m">Хүрсэн</th><th class="m">Хөгжиж буй</th><th class="m">Дэмжлэг</th><th class="m">Хүрсэн %</th><th style="width:30%">График</th></tr></thead><tbody>
-   ${[...Object.keys(SC),''].map(s=>{const x=tally([k],'g',s||undefined);return `<tr${s?'':' class="sc"'}><td>${s?SC[s]:'Нийт'}</td><td class="m">${x.c[3]}</td><td class="m">${x.c[2]}</td><td class="m">${x.c[1]}</td><td class="m">${pc(x.ach)}</td><td>${hb(x.ach,'#7a5cf0')}</td></tr>`}).join('')}</tbody></table>
-   <table><thead><tr><th>Суралцахуйн үр дүн: сургалтын чиглэл</th><th class="m">Ажигласан</th><th class="m">Хүрсэн %</th><th style="width:30%">График</th></tr></thead><tbody>
+  const ns=S.notes.filter(x=>x.kid===k.id).sort((a,b)=>a.date<b.date?1:-1),gd=S.notes.filter(x=>x.kid===k.id&&x.r).map(x=>x.date).sort();
+  let h=`<article class="sheet">${sheetHead(k,g,'Хүүхдийн ахиц, хөгжлийн тайлан',today().split('-').join('.'))}`;
+  if(on('kpi')){h+=kpiBox([['ГАРААНЫ ҮНЭЛГЭЭ (А/79)',pc(G.ach)],['ҮР ДҮН'+(gd.length?' ('+dfmt(gd[gd.length-1])+')':''),pc(L.ach)],['АХИЦ',gtxt(d)],['АЖИГЛАЛТ',ns.length]]);
+    h+=`<h3 class="st">Сургалтын чиглэлээр</h3><table><thead><tr><th>Сургалтын чиглэл</th><th class="m">Ажигласан</th><th class="m">Хүрсэн %</th><th style="width:32%">График</th></tr></thead><tbody>
    ${subs.map(s=>{const x=loStat([k],s.id,'');return `<tr><td>${esc(s.n)}</td><td class="m">${x.n}/${os.filter(o=>o[1]===s.id).length}</td><td class="m">${pc(x.ach)}</td><td>${hb(x.ach)}</td></tr>`}).join('')}
    <tr class="sc"><td>Нийт</td><td class="m">${L.n}/${os.length}</td><td class="m">${pc(L.ach)}</td><td>${hb(L.ach)}</td></tr></tbody></table>
-   ${se.length?`<table><thead><tr><th>Сар</th><th class="m">Ажигласан үр дүн</th><th class="m">Хүрсэн %</th><th style="width:45%">Ахиц</th></tr></thead><tbody>${se.map(x=>`<tr><td>${MNm(x.m)} (${x.m.slice(0,4)})</td><td class="m">${x.n}</td><td class="m">${pc(x.v)}</td><td>${hb(x.v)}</td></tr>`).join('')}</tbody></table>`:''}
-   <p><b>Дүгнэлт:</b> Гарааны үнэлгээгээр ${G.n?`шалгуурын ${pc(G.ach)}-д хүрсэн`:'үнэлгээ хийгдээгүй'}; ажиглалт, ярилцлагаар ${L.n?`${L.n} үр дүнгийн ${pc(L.ach)}-д бие даан хүрсэн`:'тэмдэглэл алга'}${d!=null?`, эхний сараас ${gtxt(d)} ${d>0?'ахисан':d<0?'буурсан':'хэвээр'}`:''}.${best?` Хамгийн сайн: ${esc(best.s.n)} (${pc(best.x.ach)}).`:''}${weak.length?` Дэмжлэг шаардлагатай: ${weak.map(r=>esc(r.s.n)).join(', ')}.`:''}</p>
-   ${(()=>{const ko=kidOutcomes(k);return ko.length?`<table><thead><tr><th style="width:5em">Код</th><th>Суралцахуйн үр дүн</th><th style="width:30%">Ажиглалтууд (огноо: үнэлгээ)</th><th style="width:6.5em">Ахиц</th></tr></thead><tbody>${ko.map(x=>`<tr><td>${esc(x.o[0])}</td><td>${esc(x.o[4])}</td><td>${x.l.map(n=>dfmt(n.date).slice(5)+': '+RN[n.r]).join(' → ')}</td><td>${TRN[x.tr]}</td></tr>`).join('')}</tbody></table>`:''})()}
-   ${ns.length?`<table><thead><tr><th style="width:6.5em">Огноо</th><th style="width:5em">Код</th><th style="width:7em">Үнэлгээ</th><th>Тэмдэглэл</th></tr></thead><tbody>${ns.map(x=>`<tr><td>${esc(x.date.split('-').join('.'))}</td><td>${esc(x.code)}</td><td>${RN[x.r]||''}</td><td>${esc(x.text||'')}</td></tr>`).join('')}</tbody></table>`:''}
-   <div class="sig"><span>Багш: ____________________</span><span>Эцэг эх: ____________________</span></div></article>`;
+   ${se.length?`<h3 class="st">Сар бүрийн ахиц</h3><table><thead><tr><th>Сар</th><th class="m">Ажигласан үр дүн</th><th class="m">Хүрсэн %</th><th style="width:45%">Ахиц</th></tr></thead><tbody>${se.map(x=>`<tr><td>${MNm(x.m)} (${x.m.slice(0,4)})</td><td class="m">${x.n}</td><td class="m">${pc(x.v)}</td><td>${hb(x.v)}</td></tr>`).join('')}</tbody></table>`:''}`}
+  if(on('lo')){const ko=kidOutcomes(k);h+=`<h3 class="st">Суралцахуйн үр дүн бүрээр</h3>${ko.length?`<table><thead><tr><th style="width:5em">Код</th><th>Суралцахуйн үр дүн</th><th style="width:30%">Ажиглалтууд (огноо: үнэлгээ)</th><th style="width:6.5em">Ахиц</th></tr></thead><tbody>${ko.map(x=>`<tr><td>${esc(x.o[0])}</td><td>${esc(x.o[4])}</td><td>${x.l.map(n=>dfmt(n.date).slice(5)+': '+RN[n.r]).join(' → ')}</td><td>${TRN[x.tr]}</td></tr>`).join('')}</tbody></table>`:'<p>Үр дүнгээр ажиглаагүй.</p>'}`}
+  if(on('sc'))h+=`<h3 class="st">Үнэлгээний гурван хүрээ (гарааны үнэлгээ, А/79)</h3><table><thead><tr><th>Хүрээ</th><th class="m">Хүрсэн</th><th class="m">Хөгжиж буй</th><th class="m">Дэмжлэг</th><th class="m">Хүрсэн %</th><th style="width:30%">График</th></tr></thead><tbody>
+   ${[...Object.keys(SC),''].map(s=>{const x=tally([k],'g',s||undefined);return `<tr${s?'':' class="sc"'}><td>${s?SC[s]:'Нийт'}</td><td class="m">${x.c[3]}</td><td class="m">${x.c[2]}</td><td class="m">${x.c[1]}</td><td class="m">${pc(x.ach)}</td><td>${hb(x.ach,'#7a5cf0')}</td></tr>`}).join('')}</tbody></table>`;
+  if(on('dg'))h+=`<h3 class="st">Дүгнэлт</h3><p>Гарааны үнэлгээгээр ${G.n?`шалгуурын ${pc(G.ach)}-д хүрсэн`:'үнэлгээ хийгдээгүй'}; ажиглалт, ярилцлагаар ${L.n?`${L.n} үр дүнгийн ${pc(L.ach)}-д бие даан хүрсэн`:'үр дүнгээр тэмдэглэл алга'}${d!=null?`, эхний сараас ${gtxt(d)} ${d>0?'ахисан':d<0?'буурсан':'хэвээр'}`:''}.${best?` Хамгийн сайн: ${esc(best.s.n)} (${pc(best.x.ach)}).`:''}${weak.length?` Дэмжлэг шаардлагатай: ${weak.map(r=>esc(r.s.n)).join(', ')}.`:''}</p>${S.n?.g?.[k.id]?`<p><b>Багшийн тэмдэглэл:</b> ${esc(S.n.g[k.id])}</p>`:''}`;
+  if(on('nt'))h+=`<h3 class="st">Ажиглалт, ярилцлага</h3>${ns.length?`<table><thead><tr><th style="width:6.5em">Огноо</th><th style="width:6em">Арга</th><th style="width:5em">Код</th><th style="width:7em">Үнэлгээ</th><th>Тэмдэглэл</th></tr></thead><tbody>${ns.map(x=>`<tr><td>${esc(dfmt(x.date))}</td><td>${x.type==='i'?'Ярилцлага':'Ажиглалт'}</td><td>${esc(x.code||'')}</td><td>${RN[x.r]||''}</td><td>${x.act?`<i>${esc(x.act)}.</i> `:''}${esc(x.text||'')}${on('ph')&&x.ph?.length?`<div>${x.ph.filter(okSrc).map(s=>`<img src="${esc(s)}" width="110" alt="" style="width:110px;height:82px;object-fit:cover;border-radius:6px;margin:4px 4px 0 0">`).join('')}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<p>Тэмдэглэл алга.</p>'}`;
+  if(on('dg'))h+=`<div class="sig"><span>Багш: ____________________</span><span>Эцэг эх: ____________________</span></div>`;
+  return h+'</article>';
 }
 function clsSheet(g){
   const ks=kidsOf(g.id),os=LO.o[g.lvl]||[],subs=LO.s.filter(s=>os.some(o=>o[1]===s.id)),se=series(ks),L=loStat(ks,'',''),d=gain(se);
   const stc=[0,0,0,0];ks.forEach(k=>stc[stOf(loStat([k],'',''))||0]++);
   return `<article class="sheet"><h2>Ангийн нийт хөгжлийн тайлан</h2><p class="sub">${esc(g.name)} · ${ROM[g.lvl]} түвшин${g.age?' · '+esc(g.age):''} · багш ${esc(g.teacher||'')} · ${ks.length} хүүхэд · ${today().split('-').join('.')}</p>
-   <table><thead><tr><th>Гарааны үнэлгээ (А/79)</th><th class="m">Хүрсэн</th><th class="m">Хөгжиж буй</th><th class="m">Дэмжлэг</th><th class="m">Хүрсэн %</th><th style="width:30%">График</th></tr></thead><tbody>
-   ${[...Object.keys(SC),''].map(s=>{const x=tally(ks,'g',s||undefined);return `<tr${s?'':' class="sc"'}><td>${s?SC[s]:'Нийт'}</td><td class="m">${x.c[3]}</td><td class="m">${x.c[2]}</td><td class="m">${x.c[1]}</td><td class="m">${pc(x.ach)}</td><td>${hb(x.ach,'#7a5cf0')}</td></tr>`}).join('')}</tbody></table>
-   <table><thead><tr><th>Суралцахуйн үр дүн: сургалтын чиглэл</th><th class="m">Ажигласан үр дүн</th><th class="m">Хүрсэн %</th><th style="width:30%">График</th></tr></thead><tbody>
+   ${on('sc')?`<table><thead><tr><th>Гарааны үнэлгээ (А/79)</th><th class="m">Хүрсэн</th><th class="m">Хөгжиж буй</th><th class="m">Дэмжлэг</th><th class="m">Хүрсэн %</th><th style="width:30%">График</th></tr></thead><tbody>
+   ${[...Object.keys(SC),''].map(s=>{const x=tally(ks,'g',s||undefined);return `<tr${s?'':' class="sc"'}><td>${s?SC[s]:'Нийт'}</td><td class="m">${x.c[3]}</td><td class="m">${x.c[2]}</td><td class="m">${x.c[1]}</td><td class="m">${pc(x.ach)}</td><td>${hb(x.ach,'#7a5cf0')}</td></tr>`}).join('')}</tbody></table>`:''}
+   ${on('kpi')?`<table><thead><tr><th>Суралцахуйн үр дүн: сургалтын чиглэл</th><th class="m">Ажигласан үр дүн</th><th class="m">Хүрсэн %</th><th style="width:30%">График</th></tr></thead><tbody>
    ${subs.map(s=>{const x=loStat(ks,s.id,'');return `<tr><td>${esc(s.n)}</td><td class="m">${x.codes.size}/${os.filter(o=>o[1]===s.id).length}</td><td class="m">${pc(x.ach)}</td><td>${hb(x.ach)}</td></tr>`}).join('')}
-   <tr class="sc"><td>Нийт</td><td class="m">${L.codes.size}/${os.length}</td><td class="m">${pc(L.ach)}</td><td>${hb(L.ach)}</td></tr></tbody></table>
-   ${se.length?`<table><thead><tr><th>Сар</th><th class="m">Хүрсэн %</th><th style="width:55%">Ангийн ахиц</th></tr></thead><tbody>${se.map(x=>`<tr><td>${MNm(x.m)} (${x.m.slice(0,4)})</td><td class="m">${pc(x.v)}</td><td>${hb(x.v)}</td></tr>`).join('')}</tbody></table>`:''}
-   <table><thead><tr><th>Хөгжлийн төлөв (ажиглалтаар)</th><th class="m">Хүүхэд</th><th class="m">Хувь</th><th style="width:40%">График</th></tr></thead><tbody>${[3,2,1].map(s=>`<tr><td>${s===3?'Түвшиндээ хүрсэн':RN[s]}</td><td class="m">${stc[s]}</td><td class="m">${pc(ks.length?stc[s]/ks.length:null)}</td><td>${hb(ks.length?stc[s]/ks.length:null,RCH[s])}</td></tr>`).join('')}${stc[0]?`<tr><td>Тэмдэглэлгүй</td><td class="m">${stc[0]}</td><td class="m">${pc(stc[0]/ks.length)}</td><td></td></tr>`:''}</tbody></table>
-   <table><thead><tr><th class="n">№</th><th>Хүүхэд</th><th class="m">Гарааны %</th><th class="m">Ажиглалт %</th><th class="m">Ахиц</th><th style="width:26%">График</th></tr></thead><tbody>
-   ${ks.map((k,i)=>{const x=loStat([k],'',''),G=tally([k],'g');return `<tr><td class="n">${i+1}</td><td>${esc(kfull(k))}</td><td class="m">${pc(G.ach)}</td><td class="m">${pc(x.ach)}</td><td class="m">${gtxt(gain(series([k])))}</td><td>${hb(x.ach)}</td></tr>`}).join('')}</tbody></table>
-   <p><b>Дүгнэлт:</b> Анги нийтдээ суралцахуйн үр дүнгийн ${pc(L.ach)}-д бие даан хүрсэн${d!=null?`, эхний сараас ${gtxt(d)} ${d>0?'ахисан':d<0?'буурсан':'хэвээр'}`:''}. Түвшиндээ хүрсэн ${stc[3]}, хөгжиж буй ${stc[2]}, дэмжлэг хэрэгтэй ${stc[1]} хүүхэд байна.</p>
-   <div class="sig"><span>Багш: ____________________</span><span>Эрхлэгч: ____________________</span></div></article>`;
+   <tr class="sc"><td>Нийт</td><td class="m">${L.codes.size}/${os.length}</td><td class="m">${pc(L.ach)}</td><td>${hb(L.ach)}</td></tr></tbody></table>`:''}
+   ${on('kpi')&&se.length?`<table><thead><tr><th>Сар</th><th class="m">Хүрсэн %</th><th style="width:55%">Ангийн ахиц</th></tr></thead><tbody>${se.map(x=>`<tr><td>${MNm(x.m)} (${x.m.slice(0,4)})</td><td class="m">${pc(x.v)}</td><td>${hb(x.v)}</td></tr>`).join('')}</tbody></table>`:''}
+   ${on('kpi')?`<table><thead><tr><th>Хөгжлийн төлөв (ажиглалтаар)</th><th class="m">Хүүхэд</th><th class="m">Хувь</th><th style="width:40%">График</th></tr></thead><tbody>${[3,2,1].map(s=>`<tr><td>${s===3?'Түвшиндээ хүрсэн':RN[s]}</td><td class="m">${stc[s]}</td><td class="m">${pc(ks.length?stc[s]/ks.length:null)}</td><td>${hb(ks.length?stc[s]/ks.length:null,RCH[s])}</td></tr>`).join('')}${stc[0]?`<tr><td>Тэмдэглэлгүй</td><td class="m">${stc[0]}</td><td class="m">${pc(stc[0]/ks.length)}</td><td></td></tr>`:''}</tbody></table>`:''}
+   ${on('lo')?`<table><thead><tr><th class="n">№</th><th>Хүүхэд</th><th class="m">Гарааны %</th><th class="m">Ажиглалт %</th><th class="m">Ахиц</th><th style="width:26%">График</th></tr></thead><tbody>
+   ${ks.map((k,i)=>{const x=loStat([k],'',''),G=tally([k],'g');return `<tr><td class="n">${i+1}</td><td>${esc(kfull(k))}</td><td class="m">${pc(G.ach)}</td><td class="m">${pc(x.ach)}</td><td class="m">${gtxt(gain(series([k])))}</td><td>${hb(x.ach)}</td></tr>`}).join('')}</tbody></table>`:''}
+   ${on('dg')?`<p><b>Дүгнэлт:</b> Анги нийтдээ суралцахуйн үр дүнгийн ${pc(L.ach)}-д бие даан хүрсэн${d!=null?`, эхний сараас ${gtxt(d)} ${d>0?'ахисан':d<0?'буурсан':'хэвээр'}`:''}. Түвшиндээ хүрсэн ${stc[3]}, хөгжиж буй ${stc[2]}, дэмжлэг хэрэгтэй ${stc[1]} хүүхэд байна.</p>
+   <div class="sig"><span>Багш: ____________________</span><span>Эрхлэгч: ____________________</span></div>`:''}</article>`;
 }
 const RT={a79:'Гарааны үнэлгээний хуудас (А/79)',prog:'Хүүхдийн ахицын тайлан',cls:'Ангийн нийт хөгжлийн тайлан'};
 function repList(){const g=grp(ui.g),ks=kidsOf(g.id),rt=RT[ui.rt]?ui.rt:'prog';if(rt==='cls')return[clsSheet(g)];
@@ -715,11 +725,12 @@ function vHevleh(){
   const g=grp(ui.g);if(!g)return '<div class="empty">Бүлэг сонгоно уу.</div>';
   const ks=kidsOf(g.id);if(ui.hk!=='all'&&!ks.some(k=>k.id===ui.hk))ui.hk='all';if(!RT[ui.rt])ui.rt='prog';
   const list=repList();
-  return `<section class="sec noprint"><div class="sech"><h2>Хэвлэх, Word татах</h2><span class="mut small">${esc(g.name)}</span></div>
-   <div class="panel"><div class="form"><label>Тайлан<select id="rt">${Object.keys(RT).map(r=>`<option value="${r}"${r===ui.rt?' selected':''}>${RT[r]}</option>`).join('')}</select></label>
-    ${ui.rt==='cls'?'<span></span>':`<label>Хүүхэд<select id="hk"><option value="all"${ui.hk==='all'?' selected':''}>Бүгд (${ks.length})</option>${ks.map(k=>`<option value="${esc(k.id)}"${k.id===ui.hk?' selected':''}>${esc(kfull(k))}</option>`).join('')}</select></label>`}
-    <div style="grid-column:span 2;display:flex;gap:8px;flex-wrap:wrap;align-items:end"><button data-act="print">Хэвлэх</button><button data-act="word">Word татах</button><button class="ghost" data-act="sheetdl">HTML татах</button></div></div>
-    <p class="small mut" style="margin:0">Хүүхэд бүр тусдаа хуудсанд гарна. Word файл (.doc) Microsoft Word, LibreOffice-д нээгдэж засварлагдана. “Хэвлэх” ажиллахгүй бол Word татаад хэвлэнэ үү.</p></div></section>
+  return `<section class="sec noprint"><div class="sech"><div><div class="kh"><span class="ktile">${I_PRN}</span><h2>Хэвлэх</h2></div><p class="ksub small">Хүүхэд бүрээр нь сонгож, хэрэгтэй хэсгээ л хэвлэнэ. Доорх хуудсууд A4 хэмжээгээр гарна.</p></div></div>
+   <div class="panel pbar"><select id="rt" aria-label="Тайлан">${Object.keys(RT).map(r=>`<option value="${r}"${r===ui.rt?' selected':''}>${RT[r]}</option>`).join('')}</select>
+    ${ui.rt==='cls'?'':`<select id="hk" aria-label="Хүүхэд"><option value="all"${ui.hk==='all'?' selected':''}>Бүх хүүхэд (${ks.length})</option>${ks.map(k=>`<option value="${esc(k.id)}"${k.id===ui.hk?' selected':''}>${esc(kfull(k))}</option>`).join('')}</select>`}
+    <button data-act="print">🖨 Хэвлэх</button><button class="ghost" data-act="word">📄 Word файлаар татах</button><button class="ghost" data-act="sheetdl">HTML</button></div>
+   <div class="panel pbar ckbar"><b class="small mut" style="letter-spacing:.06em">ХЭСЭГ</b>${SECS.filter(([k])=>SECFOR[ui.rt].includes(k)).map(([k,l])=>`<label class="ck"><input type="checkbox" data-sec="${k}"${on(k)?' checked':''}>${l}</label>`).join('')}</div>
+   <p class="small mut" style="margin:8px 4px 0">Word файл (.doc) Microsoft Word-д нээгдэж засварлагдана. “Хэвлэх” ажиллахгүй бол Word татаад хэвлэнэ үү.</p></section>
    <style>${SHEETCSS}</style><div class="scroll">${list.join('')||'<div class="empty">Хүүхэд алга.</div>'}</div>`;
 }
 
@@ -959,6 +970,7 @@ document.addEventListener('change',e=>{
   else if(t.id==='of'){ui.of=t.value;keepUi();rerender()}
   else if(t.id==='cv'){ui.cv=t.value;keepUi();rerender()}
   else if(t.id==='rt'){ui.rt=t.value;keepUi();rerender()}
+  else if(t.dataset.sec){(ui.sec??={})[t.dataset.sec]=t.checked;keepUi();rerender()}
   else if(t.id==='orgi'){S.org=t.value.trim();save();header()}
   else if(t.id==='rfile'){const f=t.files[0];if(!f)return;f.text().then(s=>{const v=JSON.parse(s);if(!Array.isArray(v.groups)||!Array.isArray(v.kids)||typeof v.m!=='object')throw 0;snap();S=v;S.v=2;S.n??={};S.notes??=[];delete S.sample;save();rerender();toast('Нөөцөөс сэргээлээ',true)}).catch(()=>toast('Нөөц файл буруу байна'));t.value=''}
   else if(t.dataset.kph){const k=S.kids.find(x=>x.id===t.dataset.kph),f=t.files[0];if(!k||!f)return;toast('Зураг боловсруулж байна…');
