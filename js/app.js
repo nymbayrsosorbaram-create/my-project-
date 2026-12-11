@@ -1494,6 +1494,15 @@
         const ids = new Set((cur.notes || []).map(n => n.id));
         cur.notes = (cur.notes || []).concat((k.notes || []).filter(n => !ids.has(n.id)));
         for (const f of ["sex", "birth", "parent", "phone", "about"]) if (!cur[f] && k[f]) cur[f] = k[f];
+        // Бүлгийн файл оруулахад хүүхдийг тухайн бүлэг рүү шилжүүлнэ
+        if (data.kind === "group" && k.groupId && cur.groupId !== k.groupId) {
+          cur.groupId = k.groupId;
+          const g = (data.groups || []).find(x => x.id === k.groupId) || groupById(k.groupId);
+          for (const r of state.records.filter(r => r.childId === cur.id)) {
+            r.groupId = k.groupId; if (g) r.groupName = g.name;
+            await DB.put(r);
+          }
+        }
       }
     }
     let added = 0;
@@ -1519,7 +1528,7 @@
     }
     if (!state.activeGroupId && state.groups[0]) { state.activeGroupId = state.groups[0].id; DB.setKV("activeGroup", state.activeGroupId); }
     // Нэг хүүхдийн файл оруулсан бол тухайн хүүхдийн бүлгийг нээнэ
-    const kid1 = data.kind === "child" && data.children && kidById(data.children[0].id);
+    const kid1 = (data.kind === "child" || data.kind === "group") && data.children && data.children[0] && kidById(data.children[0].id);
     if (kid1 && groupById(kid1.groupId)) {
       state.activeGroupId = kid1.groupId;
       state.kidId = kid1.id;
@@ -1529,7 +1538,7 @@
     renderGroups();
     renderBackupInfo();
     if ($("tab-children").classList.contains("active")) renderKids();
-    toast(`Сэргээгдлээ: ${data.kind === "child" ? "1 хүүхдийн хавтас, " : ""}${added} бүтээл`, 4000);
+    toast(`Сэргээгдлээ: ${data.kind === "child" ? "1 хүүхдийн хавтас, " : data.kind === "group" ? `${(data.children || []).length} хүүхдийн хавтас, ` : ""}${added} бүтээл`, 4000);
   }
 
   /* ---------- Үйл явдал ---------- */
