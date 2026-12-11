@@ -6,7 +6,7 @@
 <title>Хүүхдийн хөгжлийн ажиглалт</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: a warm, tidy teacher's tool
    IDEA the kindergarten development record book, each criterion stamped in one of three colours
@@ -165,86 +165,119 @@ details.subj>summary::-webkit-details-marker{display:none}
 @media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr) auto}.log li>span:first-child{grid-column:1/-1}table{font-size:13px}th,td{padding:6px 4px}.form,.grow{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 3.2em 3.6em}.bar .stk{grid-column:1/-1;grid-row:2}.bh{display:none}.crl li{grid-template-columns:2em minmax(0,1fr)}.crl .rb{grid-column:2}.kline{grid-template-columns:minmax(0,1fr) auto}.kline select{grid-column:1/-1;grid-row:2}.heat td.c{min-width:48px;font-size:15px}}
 @media(prefers-reduced-motion:no-preference){.stk i,.prog i{transition:width .4s}}
 
-/* ---------- cartoon skin: thick outlines, hard offset shadows, sky and hills */
-:root{--ol:light-dark(#2a2340,#05050a);--bg:light-dark(#fffdf6,#171827);--card:light-dark(#ffffff,#24263b);--line:light-dark(#e3ddf0,#3a3c55);--sky1:light-dark(#aee3ff,#1b2350);--sky2:light-dark(#e6f7ff,#2c3872);--hill1:light-dark(#9be07f,#2f6b3c);--hill2:light-dark(#62c25c,#245a31);--sunc:light-dark(#ffcf3f,#f4f1c9);--btn:light-dark(#7c5cff,#8f74ff);--yel:#ffcf3f}
-body{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--btn) 13%,transparent) 1.6px,transparent 1.8px);background-size:24px 24px}
-h1,h2,h3,nav a,button,.chip,.kpi b,.gc .gn,.gc .big,.tag,.dot,th,label,.legend{font-family:'Balsamiq Sans',Nunito,system-ui,sans-serif}
-h1{font-size:clamp(32px,5vw,54px);font-weight:700;letter-spacing:-.01em}
-h2{font-size:26px;font-weight:700}
-.top{background:linear-gradient(var(--sky1),var(--sky2));position:relative;overflow:hidden;padding-bottom:124px;border-bottom:3px solid var(--ol)}
-.top .wrap{position:relative;z-index:1}
-.scene{position:absolute;left:0;bottom:0;width:100%;height:118px}
-.scene .o{stroke:var(--ol);stroke-width:3;stroke-linejoin:round}
-.kpi b{font-weight:700}
-nav a{background:var(--card);border:2.5px solid var(--ol);box-shadow:3px 3px 0 var(--ol);color:var(--ink);transition:transform .12s,box-shadow .12s}
-nav a:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ol)}
-nav a[aria-current]{background:var(--yel);color:#2a2340;border-color:var(--ol)}
-select,input,textarea{border:2.5px solid var(--ol);border-radius:14px;background:var(--card)}
-button{background:var(--btn);color:#fff;border:2.5px solid var(--ol);box-shadow:3px 3px 0 var(--ol);border-radius:14px;font-weight:700;transition:transform .1s,box-shadow .1s}
-button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ol)}
-button.ghost{background:var(--card);color:var(--ink);border:2.5px solid var(--ol)}
-button.warn{background:#ff6b5a;color:#fff}
-.rowbtn{background:none;border:0;box-shadow:none;color:var(--ink)}
+/* ---------- soft notebook skin: pastel wash, rounded pills, one accent */
+:root{--acc:#2aa384;--acc2:light-dark(#e1f4ed,#163a30);--pill:light-dark(#fcece8,#36292c);--pillt:light-dark(#5b4040,#f3dede);--ol:light-dark(#efe4de,#38323f);--bg:light-dark(#fbf7f3,#16151b);--card:light-dark(#ffffff,#211f28);--line:light-dark(#f0e6e0,#332f3b);--ink:light-dark(#2f2a33,#f1edf3);--mut:light-dark(#7b7280,#a9a2ad);--btn:var(--acc);--yel:var(--acc);--sh:0 6px 22px light-dark(rgba(120,80,60,.10),rgba(0,0,0,.45))}
+:root[data-acc=purple]{--acc:#7b61d9;--acc2:light-dark(#ece7fb,#2a2348)}
+:root[data-acc=rose]{--acc:#d95a7a;--acc2:light-dark(#fbe6ec,#43222c)}
+:root[data-acc=blue]{--acc:#3b88d0;--acc2:light-dark(#e3effa,#1b2d42)}
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.8;background:
+ radial-gradient(38vw 28vw at 6% 16%,light-dark(#ffd8dc,#3a1f28),transparent 70%),radial-gradient(34vw 28vw at 94% 20%,light-dark(#ffe5cb,#3a2a1a),transparent 70%),
+ radial-gradient(30vw 30vw at 10% 78%,light-dark(#d5f1e3,#173a2c),transparent 70%),radial-gradient(30vw 26vw at 88% 86%,light-dark(#dce9fb,#1a2840),transparent 70%)}
+h1,h2,h3,.brand{font-family:Comfortaa,Nunito,system-ui,sans-serif}
+nav a,button,.chip,.kpi b,.gc .gn,.gc .big,.tag,th,label,.legend,.gchip,.av,.kpi2 b{font-family:Nunito,system-ui,sans-serif}
+h2{font-size:26px;font-weight:700;letter-spacing:-.01em}
+h3{font-weight:700}
+.top{background:light-dark(rgba(255,255,255,.75),rgba(28,26,34,.82));backdrop-filter:blur(10px);border-bottom:3px solid var(--acc);padding:14px 0}
+@media(min-width:861px){.top{position:sticky;top:0;z-index:5}}
+.bar1{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.brand{font-size:23px;font-weight:700;color:var(--acc);letter-spacing:-.01em}
+.org,.tch{font-size:14px;color:var(--mut)}
+.gchip{background:var(--acc2);color:var(--acc);border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.gchip:empty{display:none}
+.gchip .dot{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.bar1 .sp{flex:1}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+body.gate .ingrp{display:none!important}
+button.pill,label.pill,a.pill{background:var(--pill);color:var(--pillt);border:1.5px solid transparent;box-shadow:none;border-radius:999px;padding:7px 18px;min-height:40px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;transition:border-color .15s,color .15s}
+.pill:hover{border-color:var(--acc);color:var(--acc)}
+button.pill.pri{background:var(--acc);color:#fff;font-weight:800}
+button.pill.pri:hover{color:#fff;filter:brightness(1.05)}
+nav{margin-top:14px;gap:10px}
+nav a{background:var(--pill);color:var(--pillt);border:0;box-shadow:none;padding:10px 20px;font-weight:700;display:inline-flex;gap:8px;align-items:center;transition:background .15s}
+nav a:hover{background:color-mix(in srgb,var(--acc) 14%,var(--pill))}
+nav a[aria-current]{background:var(--acc);color:#fff;border:0}
+.bd{font-size:12.5px;font-weight:800;background:light-dark(rgba(60,30,30,.08),rgba(255,255,255,.12));border-radius:999px;padding:1px 9px}
+nav a[aria-current] .bd{background:rgba(255,255,255,.28)}
+.bd:empty{display:none}
+select,input,textarea{border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+button{background:var(--acc);color:#fff;border:0;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 28%,transparent);border-radius:999px;font-weight:800;transition:transform .1s,filter .15s}
+button:hover{filter:brightness(1.04)}
+button:active{transform:translateY(1px)}
+button.ghost{background:var(--pill);color:var(--pillt);box-shadow:none;border:0}
+button.warn{background:#e2604f;color:#fff}
+.rowbtn{background:none;border:0;box-shadow:none;color:var(--ink);border-radius:8px}
 .rowbtn:active{transform:none}
-.seg{border:2.5px solid var(--ol);box-shadow:3px 3px 0 var(--ol);border-radius:14px}
-.seg button{border:0;box-shadow:none;border-radius:0}
-.seg button[aria-pressed=true]{background:var(--yel);color:#2a2340}
-.chip{border:2.5px solid var(--ol);box-shadow:2px 2px 0 var(--ol);background:var(--card);color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--btn);border-color:var(--ol);color:#fff}
-.rb button,.lvb button{border:2.5px solid var(--ol);box-shadow:2px 2px 0 var(--ol);background:var(--card);color:var(--ink)}
-.rb button[aria-pressed=true]{background:var(--c);border-color:var(--ol);color:#2a2340}
-.panel{border:2.5px solid var(--ol);box-shadow:5px 5px 0 var(--ol);border-radius:22px;background:var(--card)}
-.gc{border:2.5px solid var(--ol);box-shadow:5px 5px 0 var(--ol);border-radius:24px;background:var(--card);transition:transform .12s,box-shadow .12s}
-.gc:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ol)}
-.gc[aria-pressed=true]{background:color-mix(in srgb,var(--yel) 30%,var(--card));border-color:var(--ol);box-shadow:5px 5px 0 var(--ol)}
+.seg{border:0;box-shadow:none;background:var(--pill);border-radius:999px;padding:4px;gap:4px}
+.seg button{border-radius:999px;background:transparent;color:var(--pillt);box-shadow:none;border:0}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.chip{border:0;box-shadow:none;background:var(--pill);color:var(--pillt)}
+.chip[aria-pressed=true]{background:var(--acc);color:#fff}
+.rb button,.lvb button{border:1.5px solid var(--line);box-shadow:none;background:var(--card);color:var(--ink);border-radius:999px}
+.rb button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#1f1d33}
+.panel{border:0;box-shadow:var(--sh);border-radius:20px;background:var(--card)}
+.gc{border:0;border-left:5px solid var(--kc,var(--acc));box-shadow:var(--sh);border-radius:20px;background:var(--card);transition:transform .15s}
+.gc:hover{transform:translateY(-2px)}
+.gc[aria-pressed=true]{background:var(--card);box-shadow:var(--sh),0 0 0 2.5px var(--acc)}
 .gc .gtop{display:flex;align-items:center;gap:12px}
-.gc .gi{flex:none;width:64px;height:64px}
-.gc .gn{font-weight:700}
-.heat td.c{border:4px solid var(--bg);border-radius:16px;box-shadow:inset 0 0 0 2px var(--ol)}
-.stk{border:2.5px solid var(--ol);height:26px;border-radius:13px}
-.tag,.dot{border:2px solid var(--ol)}
-.prog{border:2px solid var(--ol);height:14px;border-radius:7px;background:var(--card)}
-.prog i{background:var(--btn)}
-.trk::before{height:3px;background:var(--ol);opacity:.25}
-.trk i{border:2.5px solid var(--ol);width:22px;height:22px;margin-left:-11px;top:4px}
-.toast{border:2.5px solid var(--ol);box-shadow:4px 4px 0 var(--ol);border-radius:16px}
-.toast button{box-shadow:none}
-.ph img{border:2.5px solid var(--ol)}
-.ph .x{box-shadow:none;border:2px solid var(--ol)}
-.empty{border:3px dashed color-mix(in srgb,var(--ol) 35%,transparent);border-radius:20px}
-.gc .prog i{background:var(--btn)}
-@media(prefers-reduced-motion:no-preference){.sunr{transform-origin:110px 48px;animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
-@media print{body{background-image:none}}
+.gc .gi{flex:none;width:58px;height:58px}
+.gc .gn{font-family:Comfortaa,Nunito,sans-serif;font-weight:700}
+.heat td.c{border:4px solid var(--card);border-radius:14px;box-shadow:none}
+.stk{border:0;height:22px;border-radius:11px}
+.tag,.dot{border:0}
+.prog{border:0;height:10px;border-radius:5px;background:var(--line)}
+.prog i,.gc .prog i{background:var(--acc)}
+.toast{border:0;border-radius:14px;box-shadow:var(--sh)}
+.toast button{box-shadow:none;background:var(--acc);color:#fff}
+.ph img{border:0;border-radius:12px}
+.ph .x{box-shadow:none;border:2px solid var(--card)}
+.empty{border:2px dashed var(--line);border-radius:18px;background:light-dark(rgba(255,255,255,.6),transparent)}
+.mb{border:0;background:var(--line);border-radius:999px}.mb i{border-radius:999px}
+.kpi2>div{border:0;background:color-mix(in srgb,var(--acc) 7%,var(--card));border-radius:16px}
+.tr,.pt{border:0}
+.av{border:3px solid var(--card);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent)}
+label.av::after{background:var(--acc);color:#fff;border:2px solid var(--card)}
+.mon .b{border:0;border-radius:10px 10px 4px 4px}
+.trk::before{height:3px;background:var(--line);opacity:1}
+.trk i{border:3px solid var(--card);width:22px;height:22px;margin-left:-11px;top:4px}
+/* child cards */
+.kh{display:flex;align-items:center;gap:14px}
+.ktile{width:54px;height:54px;flex:none;border-radius:16px;background:var(--acc2);display:grid;place-items:center;box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 28%,transparent)}
+.ktile .gi{width:38px;height:38px}
+.ksub{margin:8px 0 0;color:var(--mut)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px;margin-top:20px}
+.kc{position:relative;overflow:hidden;background:var(--card);border-radius:20px;box-shadow:var(--sh);border-left:5px solid var(--kc);padding:18px 16px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:start}
+.kc::after{content:"";position:absolute;right:-34px;bottom:-34px;width:120px;height:120px;border-radius:50%;background:color-mix(in srgb,var(--kc) 9%,transparent);pointer-events:none}
+.kav{width:76px;height:76px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:3px solid var(--card);box-shadow:0 0 0 3px var(--kc);background:color-mix(in srgb,var(--kc) 16%,var(--card));font:700 28px Comfortaa,Nunito,sans-serif;color:var(--kc)}
+.kav img{width:100%;height:100%;object-fit:cover}
+.kc h3{font-family:Nunito,system-ui,sans-serif;font-size:18px;font-weight:800;line-height:1.25}
+.km{display:flex;align-items:center;gap:10px;margin-top:6px;color:var(--mut);font-size:15px}
+.sx{width:26px;height:26px;flex:none;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:800;font-size:13px;background:#5b9be0}
+.sx.m{background:#f0a640}.sx.n{background:#b9b2bb}
+.kd{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;margin-top:6px;letter-spacing:.04em;font-size:15px}
+.kbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative;z-index:1}
+.kbt .pill{min-height:36px;padding:5px 14px;font-size:14px}
+.kc .ef{display:grid;gap:8px;position:relative;z-index:1}
+.kc .ef input,.kc .ef select{min-height:40px;font-size:15px;width:100%}
+.kc.addc{border-left-style:dashed}
+@media print{body::before{display:none}}
+select,input,textarea{font-weight:600}
+.gc .gn{font-size:20px}
+.gcs>.gc:nth-child(4n+1){--kc:#f0a640}.gcs>.gc:nth-child(4n+2){--kc:#e8799a}.gcs>.gc:nth-child(4n+3){--kc:#5b9be0}.gcs>.gc:nth-child(4n+4){--kc:#2aa384}
+@media(max-width:600px){.top{padding:10px 0}.brand{font-size:20px}nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-top:10px;scrollbar-width:none}nav a{flex:none;padding:8px 16px}.tools .pill{padding:4px 12px;min-height:34px;font-size:13.5px}.kc{grid-template-columns:64px minmax(0,1fr)}.kav{width:64px;height:64px}}
 </style>
 </head>
 <body>
-<header class="top"><svg class="scene" viewBox="0 0 1200 118" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <g class="sunr"><line x1="110" y1="48" x2="156.0" y2="48.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="149.8" y2="71.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="133.0" y2="87.8" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="110.0" y2="94.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="87.0" y2="87.8" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="70.2" y2="71.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="64.0" y2="48.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="70.2" y2="25.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="87.0" y2="8.2" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="110.0" y2="2.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="133.0" y2="8.2" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="48" x2="149.8" y2="25.0" stroke="var(--sunc)" stroke-width="6" stroke-linecap="round"/></g>
-  <circle cx="110" cy="48" r="28" fill="var(--sunc)" class="o"/>
-  <circle cx="101" cy="44" r="3" fill="var(--ol)"/><circle cx="119" cy="44" r="3" fill="var(--ol)"/><path d="M100 54q10 8 20 0" fill="none" class="o"/>
-  <g class="o" fill="#fff"><path d="M330 46a16 16 0 0 1 28-10a20 20 0 0 1 36 6a13 13 0 0 1 4 26h-64a12 12 0 0 1-4-22z"/><path d="M820 30a13 13 0 0 1 23-8a17 17 0 0 1 30 5a11 11 0 0 1 3 21h-53a10 10 0 0 1-3-18z"/></g>
-  <path d="M-10 118V86q120-40 260-14t300-6t330 2t330-10V118z" fill="var(--hill1)" class="o"/>
-  <g class="o"><rect x="900" y="58" width="96" height="40" rx="6" fill="#fff"/><path d="M892 60q56-40 112 0z" fill="#fff"/><path d="M940 30l8 0l4 10h-16z" fill="#ff8a5c"/><rect x="936" y="72" width="24" height="26" rx="3" fill="#ff8a5c"/>
-   <path d="M900 74h96" fill="none"/></g>
-  <g class="o"><rect x="1074" y="62" width="12" height="38" fill="#b67a4a"/><circle cx="1080" cy="50" r="26" fill="var(--hill2)"/></g>
-  <g class="o"><rect x="560" y="72" width="34" height="34" rx="4" fill="#ff6b5a"/><rect x="598" y="72" width="34" height="34" rx="4" fill="#5aa9ff"/><rect x="579" y="38" width="34" height="34" rx="4" fill="#ffcf3f"/></g>
-  <path d="M-10 118v-12q200-26 420-6t420-4t380 0V118z" fill="var(--hill2)" class="o"/>
-  <g fill="#fff" class="o"><circle cx="240" cy="104" r="5"/><circle cx="270" cy="108" r="5"/><circle cx="700" cy="106" r="5"/><circle cx="760" cy="102" r="5"/><circle cx="1140" cy="104" r="5"/></g>
-  <g fill="#ffcf3f"><circle cx="240" cy="104" r="2.2"/><circle cx="270" cy="108" r="2.2"/><circle cx="700" cy="106" r="2.2"/><circle cx="760" cy="102" r="2.2"/><circle cx="1140" cy="104" r="2.2"/></g>
-</svg><div class="wrap">
-  <div class="toprow">
-    <div><h1>Хүүхдийн хөгжлийн ажиглалт</h1><p class="lead" id="lead"></p></div>
-    <div class="kpis" id="kpis"></div>
-  </div>
+<header class="top"><div class="wrap">
+  <div class="bar1"><span class="brand">Ажиглалтын дэвтэр</span><span class="org" id="org"></span><span class="gchip ingrp" id="gchip"></span><span class="tch ingrp" id="tch"></span><span class="sp"></span>
+    <div class="tools"><button class="pill" data-act="acc" title="Өнгө солих">Өнгө</button><button class="pill" data-act="bak">Нөөцлөх</button><button class="pill" data-act="rst">Сэргээх</button><button class="pill ingrp" data-act="chg" title="Бүлэг сонгох руу буцах">Гарах</button><input type="file" id="rfile" accept=".json,application/json" hidden></div></div>
   <nav aria-label="Алхамууд" id="nav">
-    <a href="#burtgel" data-tab="burtgel">1. Хүүхдийн бүртгэл</a>
-    <a href="#unelgee" data-tab="unelgee">2. Гарааны үнэлгээ</a>
-    <a href="#temdeglel" data-tab="temdeglel">3. Ажиглалт, ярилцлага</a>
-    <a href="#ur-dun" data-tab="ur-dun">4. Үр дүн</a>
-    <a href="#ahits" data-tab="ahits">5. Ахиц, хөгжил</a>
-    <a href="#hevleh" data-tab="hevleh">6. Хэвлэх, Word</a>
-    <span class="sp"></span>
-    <span id="gchip" class="gchip"></span><button class="ghost" data-act="chg">Бүлэг солих</button>
+    <a href="#burtgel" data-tab="burtgel">Хүүхдүүд <span class="bd" id="bd1"></span></a>
+    <a href="#unelgee" data-tab="unelgee">Гарааны үнэлгээ</a>
+    <a href="#temdeglel" data-tab="temdeglel">Ажиглалт, ярилцлага <span class="bd" id="bd3"></span></a>
+    <a href="#ahits" data-tab="ahits">Ахиц</a>
+    <a href="#ur-dun" data-tab="ur-dun">Үр дүнгийн үнэлгээ</a>
+    <a href="#hevleh" data-tab="hevleh">Хэвлэх</a>
   </nav>
 </div></header>
 <main class="wrap" id="app"></main>
@@ -326,6 +359,7 @@ if(!S||S.v!==2)S=sample();
 S.notes??=[];S.n??={};S.m??={};
 let ui={hk:'all',g:S.groups[0]?.id,ek:null,ec:0,mode:'kid',kid:null,per:'g',sy:0,nk:null,nd:null};
 try{Object.assign(ui,JSON.parse(sessionStorage.getItem('ajiglalt-ui3')||'{}'))}catch(e){}
+try{const ac=localStorage.getItem('ajiglalt-acc');if(ac)document.documentElement.dataset.acc=ac}catch(e){}
 let assets=null,undo=null,art=null,dl=null,timer=0,stTxt='',arm=null;
 
 function keepUi(){ui.sy=scrollY;try{sessionStorage.setItem('ajiglalt-ui3',JSON.stringify(ui))}catch(e){}}
@@ -354,7 +388,7 @@ const GI={1:`<circle cx="32" cy="37" r="21" fill="#ffd84d"/><path d="M26 15q6-8 
  3:`<circle cx="15" cy="20" r="8" fill="#c98a55"/><circle cx="49" cy="20" r="8" fill="#c98a55"/><circle cx="32" cy="36" r="21" fill="#c98a55"/><ellipse cx="32" cy="43" rx="10" ry="8" fill="#f2d2b0"/><ellipse cx="32" cy="40" rx="4" ry="3" fill="var(--ol)" stroke="none"/><circle cx="24" cy="31" r="2.8" fill="var(--ol)" stroke="none"/><circle cx="40" cy="31" r="2.8" fill="var(--ol)" stroke="none"/>`,
  4:`<path d="M14 18l6 8M50 18l-6 8" fill="none"/><ellipse cx="32" cy="37" rx="21" ry="23" fill="#8f6bff"/><circle cx="24" cy="31" r="8" fill="#fff"/><circle cx="40" cy="31" r="8" fill="#fff"/><circle cx="25" cy="31" r="3.4" fill="var(--ol)" stroke="none"/><circle cx="39" cy="31" r="3.4" fill="var(--ol)" stroke="none"/><path d="M29 39h6l-3 5z" fill="#ffb03b"/><path d="M22 50q10 6 20 0" fill="none"/>`};
 const avatar=(k,big)=>{if(!k)return '';const ini=esc((k.name||'?').charAt(0));return `<span class="av${big?' big':''}" style="--c:${k.sex==='f'?'#ffc7d9':k.sex==='m'?'#b9e2ff':'#e2dcff'}">${okSrc(k.photo)?`<img src="${esc(k.photo)}" alt="">`:ini}</span>`};
-const gIcon=l=>`<svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><g stroke="var(--ol)" stroke-width="3" stroke-linejoin="round">${GI[l]||GI[1]}</g></svg>`;
+const gIcon=l=>`<svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><g stroke="light-dark(#3a2f3f,#120f16)" stroke-width="3" stroke-linejoin="round">${GI[l]||GI[1]}</g></svg>`;
 const okSrc=s=>typeof s==='string'&&(/^data:image\/(jpeg|png|webp|gif);base64,/.test(s)||s.startsWith('/_blob/')||s.startsWith('https://'));
 const phHtml=(arr,del)=>arr&&arr.length?`<div class="phs">${arr.filter(okSrc).map((s,i)=>`<span class="ph"><img src="${esc(s)}" alt="Ажиглалтын зураг" data-act="zoom" loading="lazy">${del?`<button class="x" data-act="phdel" data-i="${i}" aria-label="Зураг хасах">×</button>`:''}</span>`).join('')}</div>`:'';
 async function shrink(file,max){const u=URL.createObjectURL(file),img=new Image();try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=u})}finally{URL.revokeObjectURL(u)}
@@ -445,11 +479,11 @@ const dl1=(a,b)=>a==null||b==null?'':`<span class="${a>b?'up':a<b?'dn':'mut'}">$
 function stk(t){const n=t.n||1;return `<div class="stk" role="img" aria-label="${[3,2,1].map(v=>RN[v]+' '+t.c[v]).join(', ')}">${[3,2,1].map(v=>`<i style="width:${t.c[v]/n*100}%;background:${RC[v]}" title="${RN[v]}: ${t.c[v]}"></i>`).join('')}</div>`}
 
 function header(){
-  const g=grp(ui.g);$('#gchip').innerHTML=g?`${gIcon(g.lvl)}<span>${esc(g.name)}<br><span class="small mut">${ROM[g.lvl]} түвшин</span></span>`:'';
-  if(!g){$('#lead').textContent='Бүлгээ сонгоод орно уу.';$('#kpis').innerHTML='';return}
-  const ks=kidsOf(g.id),t=tally(ks,'g'),done=ks.filter(k=>Object.keys(marks('g',k.id)).length).length,ids=new Set(ks.map(k=>k.id)),nn=S.notes.filter(x=>ids.has(x.kid)).length,L=loStat(ks,'','');
-  $('#lead').innerHTML=`<b>${esc(g.name)}</b> · ${ROM[g.lvl]} түвшин${g.age?' · '+esc(g.age):''}${g.teacher?' · багш '+esc(g.teacher):''}. ${L.n?`Суралцахуйн үр дүнгийн <b>${pc(L.ach)}</b>-д бие даан хүрсэн (ажиглалт, ярилцлагаар).`:'Ажиглалт, ярилцлагын тэмдэглэл хараахан алга.'}`;
-  $('#kpis').innerHTML=[[ks.length,'хүүхэд'],[done+'/'+ks.length,'гарааны үнэлгээ'],[nn,'тэмдэглэл'],[pc(L.ach),'үр дүнд хүрсэн']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  const g=grp(ui.g),ks=g?kidsOf(g.id):[],ids=new Set(ks.map(k=>k.id));
+  $('#org').textContent=S.org||'';
+  $('#gchip').innerHTML=g?`<span class="dot"></span>${esc(g.name)} · ${ROM[g.lvl]} түвшин`:'';
+  $('#tch').textContent=g?.teacher||'';
+  $('#bd1').textContent=g?ks.length:'';$('#bd3').textContent=g?S.notes.filter(x=>ids.has(x.kid)).length||'':'';
 }
 
 /* latest note per child × outcome in a period, for one subject area */
@@ -469,7 +503,7 @@ function loSection(){
 }
 
 function vToim(){
-  if(!S.groups.length)return '<div class="empty">Бүлэг алга. “1. Бүлэг” алхамд бүлэг нэмнэ үү.</div>';
+  if(!S.groups.length)return '<div class="empty">Бүлэг алга. эхлэх хуудсанд бүлэг нэмнэ үү.</div>';
   if(!grp(ui.g))ui.g=S.groups[0].id;
   const p=ui.per,pp=prevP(p),keys=Object.keys(SC);
   const cell=t=>`<td class="c" style="background:${tint(t.ach)}">${pc(t.ach)}${t.n?`<small>${t.c[1]} дэмжлэг</small>`:''}</td>`;
@@ -521,7 +555,7 @@ function vUnelgee(){
       <ul class="crl">${ks.map(k=>`<li><span class="no">•</span><b>${esc(kn(k))}</b>${rateBtns(k.id,j,marks(p,k.id)[j])}</li>`).join('')}</ul>
       <div class="nav2"><button class="ghost" data-act="cstep" data-d="-1"${j?'':' disabled'}>← Өмнөх шалгуур</button><button data-act="cstep" data-d="1"${j<cr.length-1?'':' disabled'}>Дараах шалгуур →</button></div>`;
   }
-  return `<section class="sec"><div class="sech"><h2>2. Гарааны үнэлгээ (А/79 журам)</h2><span class="add"><span class="mut small" style="align-self:center">Суралцагчийн хөгжлийн үнэлгээний шалгуур, ${ROM[g.lvl]} түвшний ${cr.length} шалгуур · дармагц хадгалагдана</span><a href="#hevleh" data-rt="a79" class="chip" style="text-decoration:none;font-weight:800">Хүүхэд бүрийн хуудас гаргах</a></span></div><div class="panel">${top}${body}</div></section>`;
+  return `<section class="sec"><div class="sech"><h2>Гарааны үнэлгээ (А/79 журам)</h2><span class="add"><span class="mut small" style="align-self:center">Суралцагчийн хөгжлийн үнэлгээний шалгуур, ${ROM[g.lvl]} түвшний ${cr.length} шалгуур · дармагц хадгалагдана</span><a href="#hevleh" data-rt="a79" class="chip" style="text-decoration:none;font-weight:800">Хүүхэд бүрийн хуудас гаргах</a></span></div><div class="panel">${top}${body}</div></section>`;
 }
 
 function newNd(lvl,keep){
@@ -559,7 +593,7 @@ const dfmt=s=>(s||'').split('-').join('.');
 function vNotesProgress(){
   const g=grp(ui.g),ks=kidsOf(g.id),ids=new Set(ks.map(k=>k.id));
   const ns=S.notes.filter(x=>ids.has(x.kid)&&x.r).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-  const head=`<section class="sec"><div class="sech"><h2>3. Ажиглалт, ярилцлага</h2><div class="seg" role="group" style="min-width:20em"><button data-act="sub3" data-v="w" aria-pressed="false">Тэмдэглэл бичих</button><button data-act="sub3" data-v="a" aria-pressed="true">Ахиц</button></div></div>`;
+  const head=`<section class="sec"><div class="sech"><h2>Ажиглалт, ярилцлага</h2><div class="seg" role="group" style="min-width:20em"><button data-act="sub3" data-v="w" aria-pressed="false">Тэмдэглэл бичих</button><button data-act="sub3" data-v="a" aria-pressed="true">Ахиц</button></div></div>`;
   if(!ns.length)return head+'<div class="empty">Тэмдэглэл бичигдмэгц ахиц энд харагдана.</div></section>';
   /* month by month: share of “Хүрсэн” among that month's notes */
   const mo={};ns.forEach(x=>{const m=x.date.slice(0,7);(mo[m]??=[0,0]);mo[m][0]++;if(x.r===3)mo[m][1]++});
@@ -588,7 +622,7 @@ function vTemdeglel(){
   const done=new Set(mine.map(x=>x.code)),o=loFind(nd.code),ai=LO.s.find(s=>s.id===nd.sub)?.ai||[];
   const chips=(grp2,arr,sel)=>`<div class="chips">${arr.map((t,i)=>`<button class="chip" data-act="ph" data-g="${grp2}" data-i="${i}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`;
   const rr=nd.r||2,nxa=[...NXT[rr],...(NXS[nd.sub]?[NXS[nd.sub]]:[])];
-  return `<section class="sec"><div class="sech"><h2>3. Ажиглалт, ярилцлага</h2><div class="seg" role="group" style="min-width:20em"><button data-act="sub3" data-v="w" aria-pressed="true">Тэмдэглэл бичих</button><button data-act="sub3" data-v="a" aria-pressed="false">Ахиц</button></div></div>
+  return `<section class="sec"><div class="sech"><h2>Ажиглалт, ярилцлага</h2><div class="seg" role="group" style="min-width:20em"><button data-act="sub3" data-v="w" aria-pressed="true">Тэмдэглэл бичих</button><button data-act="sub3" data-v="a" aria-pressed="false">Ахиц</button></div></div>
   <div class="two"><div class="panel">
    <div class="form f2"><div><span class="small" style="font-weight:800">Төрөл</span><div class="seg" role="group"><button data-act="ntype" data-v="o" aria-pressed="${nd.type==='o'}">Ажиглалт</button><button data-act="ntype" data-v="i" aria-pressed="${nd.type==='i'}">Ярилцлага</button></div></div>
     <label>Огноо<input type="date" id="ndate" value="${esc(nd.date)}" max="${today()}"></label>
@@ -633,7 +667,7 @@ function vHevleh(){
   const g=grp(ui.g);if(!g)return '<div class="empty">Бүлэг сонгоно уу.</div>';
   const ks=kidsOf(g.id);if(ui.hk!=='all'&&!ks.some(k=>k.id===ui.hk))ui.hk='all';if(!RT[ui.rt])ui.rt='prog';
   const list=repList();
-  return `<section class="sec noprint"><div class="sech"><h2>6. Хэвлэх, Word татах</h2><span class="mut small">${esc(g.name)}</span></div>
+  return `<section class="sec noprint"><div class="sech"><h2>Хэвлэх, Word татах</h2><span class="mut small">${esc(g.name)}</span></div>
    <div class="panel"><div class="form"><label>Тайлан<select id="rt">${Object.keys(RT).map(r=>`<option value="${r}"${r===ui.rt?' selected':''}>${RT[r]}</option>`).join('')}</select></label>
     ${ui.rt==='cls'?'<span></span>':`<label>Хүүхэд<select id="hk"><option value="all"${ui.hk==='all'?' selected':''}>Бүгд (${ks.length})</option>${ks.map(k=>`<option value="${esc(k.id)}"${k.id===ui.hk?' selected':''}>${esc(kfull(k))}</option>`).join('')}</select></label>`}
     <div style="grid-column:span 2;display:flex;gap:8px;flex-wrap:wrap;align-items:end"><button data-act="print">Хэвлэх</button><button data-act="word">Word татах</button><button class="ghost" data-act="sheetdl">HTML татах</button></div></div>
@@ -651,7 +685,7 @@ function vUrDun(){
     return `<div class="oc"><span class="code">${esc(o[0])}</span><span class="small">${esc(o[4])}</span>${n?stk({c,n}):'<span class="small mut">Ажиглаагүй</span>'}<span class="num small">${n?c[3]+'/'+ks.length:''}</span></div>`};
   const mat=ks.length?`<div class="scroll"><table><thead><tr><th>Хүүхэд</th>${subj.map(x=>`<th class="n" title="${esc(x.s.n)}">${esc(x.s.n.split(',')[0])}</th>`).join('')}<th class="n">Нийт</th><th>Төлөв</th></tr></thead><tbody>${ks.map(k=>{const L=loStat([k],'','');const st=L.n?(L.ach>=.7?3:L.c[1]/L.n>=.3?1:2):null;
     return `<tr><td><button class="rowbtn" data-act="kid" data-id="${esc(k.id)}" style="display:flex;align-items:center;gap:8px">${avatar(k)}${esc(kn(k))}</button></td>${subj.map(x=>`<td class="n">${pc(loStat([k],x.s.id,'').ach)}</td>`).join('')}<td class="n"><b>${pc(L.ach)}</b></td><td>${stTag(st)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Хүүхэд алга.</div>';
-  return `<section class="sec"><div class="sech"><h2>4. Үр дүн: суралцахуйн үр дүнгээр</h2><span class="mut small">${esc(g.name)} · ${ROM[g.lvl]} түвшний ${os.length} суралцахуйн үр дүн · хүүхэд бүрийн сүүлийн тэмдэглэлээр</span></div>
+  return `<section class="sec"><div class="sech"><h2>Үр дүнгийн үнэлгээ: суралцахуйн үр дүнгээр</h2><span class="mut small">${esc(g.name)} · ${ROM[g.lvl]} түвшний ${os.length} суралцахуйн үр дүн · хүүхэд бүрийн сүүлийн тэмдэглэлээр</span></div>
    <div class="panel"><div class="bar bh mut small" style="padding-top:0"><span>Сургалтын чиглэл</span><span>Хүрсэн · хөгжиж буй · дэмжлэг хэрэгтэй</span><span class="num">Хүрсэн</span><span class="num">Ажигл.</span></div>
    ${subj.map(x=>`<div class="bar"><b>${esc(x.s.n)}</b>${stk(x.t)}<span class="num">${pc(x.t.ach)}</span><span class="num small mut">${x.t.codes.size}/${x.list.length}</span></div>`).join('')}
    <div class="bar"><b>Нийт</b>${stk(T)}<span class="num">${pc(T.ach)}</span><span class="num small mut">${T.codes.size}/${os.length}</span></div></div>
@@ -669,7 +703,7 @@ function vBulag(){
       <span class="gst"><span><span class="big">${ks.length}</span><br><span class="small">хүүхэд</span></span><span><span class="big">${pc(T.ach)}</span><br><span class="small">гарааны хүрсэн</span></span><span><span class="big">${nn}</span><br><span class="small">тэмдэглэл</span></span></span>
       <span class="prog"><i style="width:${T.done*100}%"></i></span><span class="small mut">Гарааны үнэлгээ ${pc(T.done)} хийгдсэн</span></button>`}).join('');
   const g=grp(ui.g);
-  return `<section class="sec"><div class="sech"><h2>Бүлгээ сонгоод орно уу</h2><span class="mut small">Сонгосон бүлгээр бүх алхам ажиллана. Дараа нь дээд талын “Бүлэг солих” товчоор сольж болно.</span></div><div class="gcs">${gs}</div>${S.groups.length?'':'<div class="empty">Бүлэг алга.</div>'}</section>
+  return `<section class="sec"><div class="sech"><h2>Бүлгээ сонгоод орно уу</h2><span class="mut small">Сонгосон бүлгээр бүх алхам ажиллана. Дараа нь дээд талын “Гарах” товчоор буцаж сольж болно.</span></div><div class="form" style="grid-template-columns:minmax(0,24em)"><label>Цэцэрлэг, сум<input id="orgi" value="${esc(S.org||'')}" placeholder="Жишээ нь: Зүүнбаян-Улаан сум"></label></div><div class="gcs">${gs}</div>${S.groups.length?'':'<div class="empty">Бүлэг алга.</div>'}</section>
    ${g?`<section class="sec"><div class="sech"><h3>${esc(g.name)}: мэдээлэл</h3><button data-act="pickg" data-id="${esc(g.id)}">Энэ бүлгээр орох →</button></div><div class="panel"><div class="grow">
      <label>Бүлгийн нэр<input data-gf="name" data-id="${esc(g.id)}" value="${esc(g.name)}"></label>
      <label>Шалгуурын түвшин<select data-gf="lvl" data-id="${esc(g.id)}">${[1,2,3,4].map(l=>`<option value="${l}"${l===g.lvl?' selected':''}>${ROM[l]} түвшин</option>`).join('')}</select></label>
@@ -683,23 +717,26 @@ function vBulag(){
 }
 
 function vBurtgel(){
-  const g=grp(ui.g);if(!g)return '<div class="empty">Эхлээд “1. Бүлэг” алхамд бүлэг сонгоно уу.</div>';
-  const ks=kidsOf(g.id);
-  const rows=ks.map((k,i)=>`<div class="reg"><label class="av" title="Зураг оруулах" style="--c:${k.sex==='f'?'#ffc7d9':k.sex==='m'?'#b9e2ff':'#e2dcff'}">${okSrc(k.photo)?`<img src="${esc(k.photo)}" alt="${esc(kn(k))}">`:esc((k.name||'?').charAt(0))}<input type="file" accept="image/*" data-kph="${esc(k.id)}" hidden></label><input data-kf="ovog" data-id="${esc(k.id)}" value="${esc(k.ovog||'')}" placeholder="Овог" aria-label="Овог"><input data-kf="name" data-id="${esc(k.id)}" value="${esc(k.name)}" aria-label="Нэр">
-    <select data-kf="sex" data-id="${esc(k.id)}" aria-label="Хүйс"><option value="">Хүйс</option>${Object.keys(SEX).map(s=>`<option value="${s}"${k.sex===s?' selected':''}>${SEX[s]}</option>`).join('')}</select>
-    <input type="date" data-kf="born" data-id="${esc(k.id)}" value="${esc(k.born||'')}" max="${today()}" aria-label="Төрсөн огноо"><span class="age">${age(k.born)||'–'}</span></div>`).join('');
-  const nm=ks.filter(k=>k.sex==='m').length,nf=ks.filter(k=>k.sex==='f').length;
-  return `<section class="sec"><div class="sech"><h2>1. Хүүхдийн бүртгэл: ${esc(g.name)}</h2><span class="mut small">${ks.length} хүүхэд · ${nm} эрэгтэй, ${nf} эмэгтэй · өөрчлөлт шууд хадгалагдана</span></div>
-   <div class="panel"><div class="reg h"><span>Зураг</span><span>Овог</span><span>Нэр</span><span>Хүйс</span><span>Төрсөн огноо</span><span>Нас</span></div>${rows||'<div class="empty" style="margin:12px 0">Хүүхэд бүртгэгдээгүй байна.</div>'}
-   <h3 style="margin-top:20px">Шинэ хүүхэд бүртгэх</h3>
-   <div class="reg"><span class="mut">+</span><input id="aov" placeholder="Овог" aria-label="Шинэ хүүхдийн овог"><input id="anm" placeholder="Нэр" aria-label="Шинэ хүүхдийн нэр"><select id="asx" aria-label="Шинэ хүүхдийн хүйс"><option value="">Хүйс</option><option value="m">Эрэгтэй</option><option value="f">Эмэгтэй</option></select><input type="date" id="abd" max="${today()}" aria-label="Шинэ хүүхдийн төрсөн огноо"><button data-act="addk">Бүртгэх</button></div>
-   <p class="small mut" style="margin:10px 0 0">Дугуй дээр дарж хүүхдийн зургийг оруулна. Хүүхдийн хувийн хуудас (устгах) “4. Үр дүн” алхамд нэр дээр нь дарж нээгдэнэ.</p></div></section>`;
+  const g=grp(ui.g);if(!g)return '<div class="empty">Эхлээд бүлгээ сонгоно уу.</div>';
+  const ks=kidsOf(g.id),CC=['#5b9be0','#2aa384','#f0a640','#e8799a'];
+  const kav=k=>`<span class="kav">${okSrc(k.photo)?`<img src="${esc(k.photo)}" alt="${esc(kn(k))}">`:esc((k.name||'?').charAt(0))}</span>`;
+  const sx=k=>k.sex==='m'?'<span class="sx m" title="Хүү">Х</span>':k.sex==='f'?'<span class="sx" title="Охин">О</span>':'<span class="sx n" title="Хүйс сонгоогүй">?</span>';
+  const sexSel=(attr,v)=>`<select ${attr} aria-label="Хүйс"><option value="">Хүйс</option><option value="m"${v==='m'?' selected':''}>Хүү (эрэгтэй)</option><option value="f"${v==='f'?' selected':''}>Охин (эмэгтэй)</option></select>`;
+  const card=(k,i)=>{const id=esc(k.id),c=CC[i%4];
+    if(ui.edk===k.id)return `<article class="kc" style="--kc:${c}">${kav(k)}<div class="ef"><input data-kf="ovog" data-id="${id}" value="${esc(k.ovog||'')}" placeholder="Овог" aria-label="Овог"><input data-kf="name" data-id="${id}" value="${esc(k.name||'')}" placeholder="Нэр" aria-label="Нэр">${sexSel(`data-kf="sex" data-id="${id}"`,k.sex)}<input type="date" data-kf="born" data-id="${id}" value="${esc(k.born||'')}" max="${today()}" aria-label="Төрсөн огноо"><div class="kbt" style="margin-top:2px"><button class="pill pri" data-act="edk" data-id="${id}">Болсон</button><label class="pill">Зураг<input type="file" accept="image/*" data-kph="${id}" hidden></label></div></div></article>`;
+    return `<article class="kc" style="--kc:${c}">${kav(k)}<div><h3>${esc(kfull(k))}</h3><div class="km">${sx(k)}<span>${age(k.born)||'Нас —'}</span></div><div class="kd">${k.born?dfmt(k.born):'—'}</div>
+      <div class="kbt"><button class="pill" data-act="edk" data-id="${id}">Засах</button><label class="pill">Зураг<input type="file" accept="image/*" data-kph="${id}" hidden></label><button class="pill" data-act="delk" data-id="${id}">Устгах</button></div></div></article>`};
+  const add=ui.addk?`<article class="kc addc" style="--kc:var(--acc)"><span class="kav">+</span><div class="ef"><input id="aov" placeholder="Овог" aria-label="Шинэ хүүхдийн овог"><input id="anm" placeholder="Нэр" aria-label="Шинэ хүүхдийн нэр">${sexSel('id="asx"','')}<input type="date" id="abd" max="${today()}" aria-label="Шинэ хүүхдийн төрсөн огноо"><div class="kbt" style="margin-top:2px"><button class="pill pri" data-act="addk">Нэмэх</button><button class="pill" data-act="addf">Болих</button></div></div></article>`:'';
+  return `<section class="sec"><div class="sech" style="align-items:flex-end"><div><div class="kh"><span class="ktile">${gIcon(g.lvl)}</span><h2>Бүлгийн хүүхдүүд</h2></div>
+     <p class="ksub small">${esc(g.name)}${g.age?' · '+esc(g.age):''}. Хүүхэд бүрийн нэр, төрсөн огноо, хүйс, зургийг бүртгэнэ.</p></div>
+     <button data-act="addf" style="padding:12px 26px">Хүүхэд нэмэх</button></div>
+   <div class="kgrid">${add}${ks.map(card).join('')}</div>${ks.length||ui.addk?'':'<div class="empty" style="margin-top:12px">Хүүхэд бүртгэгдээгүй байна. “Хүүхэд нэмэх” дээр дарна уу.</div>'}</section>`;
 }
 
 function vAhits(){
   const g=grp(ui.g);if(!g)return '<div class="empty">Бүлэг сонгоно уу.</div>';
   const ks=kidsOf(g.id),os=LO.o[g.lvl]||[],subs=LO.s.filter(s=>os.some(o=>o[1]===s.id)),cv=ui.av==='c';
-  const head=`<section class="sec"><div class="sech"><h2>5. Ахиц, хөгжил</h2><div class="seg" role="group" style="min-width:20em"><button data-act="av" data-v="k" aria-pressed="${!cv}">Хүүхэд бүрээр</button><button data-act="av" data-v="c" aria-pressed="${cv}">Ангийн нийт</button></div></div>`;
+  const head=`<section class="sec"><div class="sech"><h2>Ахиц, хөгжил</h2><div class="seg" role="group" style="min-width:20em"><button data-act="av" data-v="k" aria-pressed="${!cv}">Хүүхэд бүрээр</button><button data-act="av" data-v="c" aria-pressed="${cv}">Ангийн нийт</button></div></div>`;
   if(!ks.length)return head+'<div class="empty">Хүүхэд алга.</div></section>';
   const kpis=a=>`<div class="kpi2">${a.map(([b,s,c])=>`<div><b${c?` class="${c}"`:''}>${b}</b><span>${s}</span></div>`).join('')}</div>`;
   if(!cv){
@@ -762,7 +799,7 @@ async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)
 function render(){
   const T=['bulag','burtgel','unelgee','temdeglel','ur-dun','ahits','huuhed','hevleh'];let tab=T.includes(location.hash.slice(1))?location.hash.slice(1):'bulag';
   if(!ui.picked||!grp(ui.g))tab='bulag';
-  $('#nav').hidden=tab==='bulag';
+  $('#nav').hidden=tab==='bulag';document.body.classList.toggle('gate',tab==='bulag');
   if(!grp(ui.g))ui.g=S.groups[0]?.id;
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.tab===(tab==='huuhed'?'ur-dun':tab)));
   header();
@@ -799,6 +836,11 @@ document.addEventListener('click',e=>{
   if(a==='cstep'){ui.ec+= +b.dataset.d;keepUi();rerender();return}
   if(a==='undo'){if(undo){S=JSON.parse(undo);undo=null;save();rerender();toast('Буцаалаа')}return}
   if(a==='addg'){const n=$('#newg').value.trim();if(!n)return;const g={id:'g'+uid(),name:n,lvl:1,age:'',teacher:''};S.groups.push(g);ui.g=g.id;ui.nd=null;save();rerender();return}
+  if(a==='edk'){ui.edk=ui.edk===id?null:id;keepUi();rerender();return}
+  if(a==='addf'){ui.addk=!ui.addk;keepUi();rerender();if(ui.addk)$('#aov')?.focus();return}
+  if(a==='acc'){const L=['','purple','rose','blue'],cur=document.documentElement.dataset.acc||'',nx=L[(L.indexOf(cur)+1)%L.length];if(nx)document.documentElement.dataset.acc=nx;else delete document.documentElement.dataset.acc;try{localStorage.setItem('ajiglalt-acc',nx)}catch(e){}return}
+  if(a==='bak'){saveFile('ajiglalt-noots-'+today()+'.json',JSON.stringify(S),'application/json');return}
+  if(a==='rst'){$('#rfile').click();return}
   if(a==='addk'){const n=$('#anm').value.trim();if(!n){toast('Нэрээ оруулна уу');$('#anm').focus();return}S.kids.push({id:'k'+uid(),ovog:$('#aov').value.trim(),name:n,sex:$('#asx').value,born:$('#abd').value,gid:ui.g});save();rerender();$('#aov')?.focus();toast(n+' бүртгэгдлээ');return}
   if(a==='delk'){if(!confirm2('k'+id))return;if(location.hash==='#huuhed')location.hash='burtgel';snap();S.kids=S.kids.filter(k=>k.id!==id);for(const p in S.m)delete S.m[p][id];S.notes=S.notes.filter(x=>x.kid!==id);arm=null;save();rerender();toast('Хүүхэд болон түүний үнэлгээг устгалаа',true);return}
   if(a==='delg'){if(!confirm2('g'+id))return;snap();S.kids.filter(k=>k.gid===id).forEach(k=>{for(const p in S.m)delete S.m[p][k.id]});S.notes=S.notes.filter(x=>grp(S.kids.find(k=>k.id===x.kid)?.gid)?.id!==id);S.kids=S.kids.filter(k=>k.gid!==id);S.groups=S.groups.filter(g=>g.id!==id);arm=null;save();rerender();toast('Бүлгийг устгалаа',true);return}
@@ -851,6 +893,8 @@ document.addEventListener('change',e=>{
   else if(t.id==='of'){ui.of=t.value;keepUi();rerender()}
   else if(t.id==='cv'){ui.cv=t.value;keepUi();rerender()}
   else if(t.id==='rt'){ui.rt=t.value;keepUi();rerender()}
+  else if(t.id==='orgi'){S.org=t.value.trim();save();header()}
+  else if(t.id==='rfile'){const f=t.files[0];if(!f)return;f.text().then(s=>{const v=JSON.parse(s);if(!Array.isArray(v.groups)||!Array.isArray(v.kids)||typeof v.m!=='object')throw 0;snap();S=v;S.v=2;S.n??={};S.notes??=[];delete S.sample;save();rerender();toast('Нөөцөөс сэргээлээ',true)}).catch(()=>toast('Нөөц файл буруу байна'));t.value=''}
   else if(t.dataset.kph){const k=S.kids.find(x=>x.id===t.dataset.kph),f=t.files[0];if(!k||!f)return;toast('Зураг боловсруулж байна…');
     (async()=>{try{const c=await shrink(f,assets?480:240);let src;if(assets){const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const res=await assets.upload(bl);src=res.url||('/_blob/'+res.id)}else src=c.toDataURL('image/jpeg',.7);
       k.photo=src;save();rerender();toast(kn(k)+': зураг нэмэгдлээ')}catch(err){toast('Зургийг оруулж чадсангүй')}})()}
@@ -861,7 +905,7 @@ document.addEventListener('change',e=>{
       keepUi();rerender();if(ok)toast(ok+' зураг нэмэгдлээ')})();}
   else if(t.id==='note'){S.n??={};(S.n.g??={})[t.dataset.k]=t.value.trim();save();toast('Тэмдэглэл хадгаллаа')}
   else if(t.dataset.gf){const g=grp(t.dataset.id);if(g){const f=t.dataset.gf;g[f]=f==='lvl'?+t.value:(t.value.trim()||g[f]);if(f==='lvl')ui.nd=null;save();rerender()}}
-  else if(t.dataset.kf){const k=S.kids.find(x=>x.id===t.dataset.id),f=t.dataset.kf;if(k){const v=t.value.trim();if(v||f==='ovog'||f==='born'||f==='sex')k[f]=v;save();rerender()}}
+  else if(t.dataset.kf){const k=S.kids.find(x=>x.id===t.dataset.id),f=t.dataset.kf;if(k){const v=t.value.trim();if(v||f==='ovog'||f==='born'||f==='sex')k[f]=v;save();if(ui.edk)header();else rerender()}}
 });
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 render();
