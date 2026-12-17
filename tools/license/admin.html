@@ -8,23 +8,34 @@
   :root { --ink: #2b2140; --paper: #fffaf0; --sky: #bfe6ff; --yellow: #ffd23f; --pink: #ff8fab; --mint: #7ee0b5; --lilac: #c3a6ff; --muted: #6b5f80; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 20px 16px 40px; background: var(--sky); color: var(--ink); font: 600 14px/1.5 "Nunito", "Segoe UI", system-ui, sans-serif; }
-  main { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  main { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
   h1 { font-size: 24px; font-weight: 900; margin: 0; }
   .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 4px 4px 0 var(--ink); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .warn { background: #fff1d6; color: #8a3b00; }
+  .dirty { background: #ffe0ec; }
   label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; font-size: 13px; }
-  input, textarea { font: inherit; border: 2.5px solid var(--ink); border-radius: 12px; padding: 8px 10px; background: #fff; width: 100%; color: var(--ink); }
-  textarea { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  input, textarea, select { font: inherit; border: 2.5px solid var(--ink); border-radius: 12px; padding: 8px 10px; background: #fff; width: 100%; color: var(--ink); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-  .btn { font: inherit; font-weight: 800; border: 2.5px solid var(--ink); border-radius: 999px; padding: 7px 16px; background: #fff; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
-  .btn.primary { background: var(--yellow); } .btn.small { padding: 2px 10px; font-size: 12px; }
+  .btn { font: inherit; font-weight: 800; border: 2.5px solid var(--ink); border-radius: 999px; padding: 7px 16px; background: #fff; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+  .btn.primary { background: var(--yellow); } .btn.mint { background: var(--mint); } .btn.pink { background: var(--pink); }
+  .btn.small { padding: 2px 10px; font-size: 12px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .chk { flex-direction: row; align-items: center; gap: 6px; } .chk input { width: auto; }
+  .big { font-size: 22px; font-weight: 900; letter-spacing: 3px; text-align: center; text-transform: uppercase; }
+  .result { border: 2.5px dashed var(--ink); border-radius: 14px; background: #fff; padding: 12px; display: none; flex-direction: column; gap: 8px; }
+  .result code { font-size: 28px; font-weight: 900; letter-spacing: 3px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { border-bottom: 1.5px solid #e2d9f0; padding: 6px; text-align: left; vertical-align: top; }
-  th { background: var(--lilac); }
+  th, td { border-bottom: 1.5px solid #e2d9f0; padding: 6px; text-align: left; vertical-align: middle; }
+  th { background: var(--lilac); cursor: pointer; user-select: none; }
+  tr.exp td { color: #8a8a8a; }
+  .badge { display: inline-block; border: 2px solid var(--ink); border-radius: 999px; padding: 0 8px; font-size: 11px; font-weight: 900; }
+  .b-ok { background: var(--mint); } .b-soon { background: var(--yellow); } .b-exp { background: #ddd; } .b-inf { background: var(--lilac); }
   .muted { color: var(--muted); font-size: 12px; }
   .scroll { overflow-x: auto; }
+  .mono { font-family: ui-monospace, Consolas, monospace; letter-spacing: 1px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat { border: 2.5px solid var(--ink); border-radius: 14px; padding: 6px 12px; background: #fff; }
+  .stat b { font-size: 20px; }
 </style>
 </head>
 <body>
@@ -32,55 +43,181 @@
   <h1>🪪 Лицензийн менежер</h1>
   <div class="card warn">
     <b>⚠️ Энэ файлыг хэнд ч бүү өг, бүү илгээ.</b>
-    <span>Энэ файлд лиценз олгох нууц түлхүүр байгаа. Хэн нэгэнд очвол тэр хүн хүссэн хэмжээгээрээ лиценз үүсгэж чадна. Найдвартай газар (флаш, нууц хавтас) хадгалж, нөөц хуулбар авч үлдээрэй. Алдвал шинэ лиценз олгох боломжгүй болно.</span>
+    <span>Энэ файлд лиценз олгох нууц түлхүүр, олгосон бүх лицензийн бүртгэл (кодтой нь) байгаа. Найдвартай газар хадгалж, флаш болон өөр газар нөөц хуулбар авч үлдээрэй. Алдвал шинэ лиценз олгох боломжгүй болно.</span>
   </div>
-  <form class="card" id="f">
-    <b>Шинэ лицензийн түлхүүр олгох</b>
+  <div class="card dirty" id="dirty" style="display:none">
+    <b>💾 Бүртгэлд шинэ өөрчлөлт орсон байна.</b>
+    <span>Бүртгэл энэ хөтөчид түр хадгалагдсан. Үүрд хадгалахын тулд <b>«Менежерийг бүртгэлтэй нь хадгалах»</b> товчийг дарж шинэ файлаа хуучны оронд хадгална уу.</span>
+    <div class="row"><button class="btn primary" id="save-self">💾 Менежерийг бүртгэлтэй нь хадгалах</button></div>
+  </div>
+
+  <form class="card" id="f" autocomplete="off">
+    <b>➕ Шинэ лиценз олгох</b>
     <div class="grid">
-      <label>Лиценз эзэмшигч (хүн / байгууллага)<input id="n" required placeholder="ж: Б.Золцэцэг багш, 3-р цэцэрлэг"></label>
+      <label>Лиценз эзэмшигч (нэр, байгууллага) *<input id="n" required placeholder="ж: Б.Золцэцэг, 3-р цэцэрлэг"></label>
+      <label>Утас / тэмдэглэл<input id="note" placeholder="ж: 9911xxxx"></label>
+      <label>Төхөөрөмжийн ID * <span class="muted">(хүнээс авна)</span><input id="dev" class="big" required maxlength="9" placeholder="XXXX-XXXX" spellcheck="false"></label>
       <label>Хүчинтэй хугацаа (хүртэл)<input id="e" type="date"></label>
     </div>
     <label class="chk"><input type="checkbox" id="noexp"> Хугацаагүй</label>
-    <div class="row"><button class="btn primary">🔑 Түлхүүр үүсгэх</button></div>
-    <label>Үүссэн түлхүүр (бүтнээр нь хуулж илгээнэ)<textarea id="out" rows="4" readonly></textarea></label>
-    <div class="row"><button type="button" class="btn" id="copy">📋 Хуулах</button><span class="muted" id="msg"></span></div>
+    <div class="row"><button class="btn primary">🔑 Лиценз үүсгэх</button><span class="muted" id="msg"></span></div>
+    <div class="result" id="res">
+      <span>✅ Лиценз үүслээ. Лицензийн файл татагдсан. Хүнд <b>файл</b> ба доорх <b>8 оронтой код</b>-ыг илгээнэ:</span>
+      <code id="code"></code>
+      <div class="row"><button type="button" class="btn small" id="copy-code">📋 Код хуулах</button>
+        <button type="button" class="btn small" id="copy-msg">✉️ Илгээх мессеж хуулах</button>
+        <button type="button" class="btn small" id="re-dl">📥 Файлыг дахин татах</button></div>
+    </div>
   </form>
+
   <div class="card">
-    <b>Олгосон лицензүүд <span class="muted">(энэ хөтөч дээр хадгалагдсан жагсаалт)</span></b>
-    <div class="scroll"><table><thead><tr><th>Огноо</th><th>Эзэмшигч</th><th>Хугацаа</th><th>Дугаар</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+    <div class="row" style="justify-content:space-between"><b>📒 Олгосон лицензийн бүртгэл</b>
+      <div class="row"><button class="btn small mint" id="csv">📊 Excel (CSV) татах</button><button class="btn small" id="save-self2">💾 Менежерийг хадгалах</button></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="row">
+      <input id="q" placeholder="🔍 Нэр, утас, ID, дугаараар хайх" style="max-width:340px">
+      <select id="flt" style="max-width:220px"><option value="all">Бүгд</option><option value="ok">Идэвхтэй</option><option value="soon">30 хоногт дуусах</option><option value="exp">Хугацаа дууссан</option></select>
+    </div>
+    <div class="scroll"><table><thead><tr>
+      <th data-s="at">Олгосон</th><th data-s="n">Эзэмшигч</th><th data-s="note">Утас / тэмдэглэл</th><th data-s="e">Хугацаа</th>
+      <th data-s="device">Төхөөрөмж</th><th data-s="id">Дугаар</th><th>Код</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+    <span class="muted">Баганын нэр дээр дарж эрэмбэлнэ. «Сунгах» нь ижил хүн, төхөөрөмжид шинэ хугацаатай шинэ лиценз олгоно.</span>
   </div>
 </main>
 <script>
+const SNAPSHOT = '<!doctype html>\n' + document.documentElement.outerHTML;
 const SECRETS = /*__SECRETS__*/null;
+const REGISTRY = /*__REGISTRY__*/[];
 const $ = s => document.querySelector(s);
-const b64u = u8 => { let s = ''; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const enc = new TextEncoder();
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const LS = 'kg-license-admin:issued';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch { return []; } };
-function list() {
-  $('#list').innerHTML = load().map((x, i) => `<tr><td>${esc(x.at.slice(0, 10))}</td><td>${esc(x.n)}</td><td>${esc(x.e || 'Хугацаагүй')}</td><td>${esc(x.i)}</td>
-    <td><button class="btn small" data-i="${i}">📋</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Одоогоор алга</td></tr>';
-  document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => copy(load()[b.dataset.i].token));
+const norm = c => (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const fmt = c => c && c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : (c || '');
+const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % ABC.length]).join('');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const TR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',ө:'u',п:'p',р:'r',с:'s',т:'t',у:'u',ү:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'i',ь:'',э:'e',ю:'yu',я:'ya' };
+const latin = s => s.toLowerCase().split('').map(c => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || 'litsenz';
+
+// ---------- Бүртгэл: файлд шингэсэн + энэ хөтөчид хадгалсан ----------
+const LS = 'kg-license-admin:registry2', LS_DIRTY = 'kg-license-admin:dirty2';
+function load() {
+  let local = []; try { local = JSON.parse(localStorage.getItem(LS)) || []; } catch {}
+  const map = new Map(REGISTRY.map(x => [x.id, x]));
+  local.forEach(x => map.set(x.id, x));
+  return [...map.values()];
 }
-async function copy(t) { try { await navigator.clipboard.writeText(t); $('#msg').textContent = '✅ Хуулагдлаа'; } catch { $('#out').value = t; $('#out').select(); $('#msg').textContent = 'Ctrl+C дарж хуулна уу'; } }
-$('#noexp').onchange = e => { $('#e').disabled = e.target.checked; };
+let reg = load(), sortKey = 'at', sortDir = -1, last = null;
+function persist(dirty = true) {
+  try { localStorage.setItem(LS, JSON.stringify(reg)); if (dirty) localStorage.setItem(LS_DIRTY, '1'); } catch {}
+  showDirty();
+}
+function showDirty() {
+  let d = false; try { d = localStorage.getItem(LS_DIRTY) === '1'; } catch {}
+  $('#dirty').style.display = d ? '' : 'none';
+}
+
+// ---------- Лиценз үүсгэх ----------
+async function makeLicense(x) {
+  const salt = enc.encode(['TSL2', x.device, x.id, x.n, x.e || '-', SECRETS.owner || ''].join('|'));
+  const base = await crypto.subtle.importKey('raw', enc.encode(x.code), 'PBKDF2', false, ['deriveKey']);
+  const kek = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 300000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const wk = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, unb64(SECRETS.dataKey)));
+  return { v: 2, id: x.id, n: x.n, e: x.e, o: SECRETS.owner || '', device: x.device, issued: x.at.slice(0, 10), iter: 300000, iv: b64(iv), wk: b64(wk) };
+}
+function download(text, name, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+async function downloadLic(x) {
+  download(JSON.stringify(await makeLicense(x), null, 1), `litsenz_${latin(x.n)}_${x.id}.tslic`, 'application/json');
+}
+const sendText = x => `Сайн байна уу! Цэцэрлэгийн жилийн төлөвлөгөөний системийн лиценз:\n• Эзэмшигч: ${x.n}\n• Хугацаа: ${x.e ? x.e + ' хүртэл' : 'хугацаагүй'}\n• Код: ${fmt(x.code)}\nХавсаргасан лицензийн файлыг (${`litsenz_${latin(x.n)}_${x.id}.tslic`}) системийн «Лицензийн файл сонгох» хэсэгт оруулаад кодоо бичнэ үү. Энэ лиценз зөвхөн таны компьютер (ID ${fmt(x.device)}) дээр ажиллана.`;
+async function copy(t, el) { try { await navigator.clipboard.writeText(t); if (el) { const o = el.textContent; el.textContent = '✅ Хуулагдлаа'; setTimeout(() => el.textContent = o, 1500); } } catch { prompt('Хуулна уу:', t); } }
+
+$('#dev').oninput = e => { const c = norm(e.target.value).slice(0, 8); e.target.value = c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c; };
+$('#noexp').onchange = e => { $('#e').disabled = e.target.checked; if (e.target.checked) $('#e').value = ''; };
 $('#f').onsubmit = async e => {
-  e.preventDefault();
-  const n = $('#n').value.trim(), exp = $('#noexp').checked ? '' : $('#e').value;
-  if (!$('#noexp').checked && !exp) { $('#msg').textContent = 'Хугацаа сонгох эсвэл «Хугацаагүй»-г чагтлана уу.'; return; }
-  const id = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-  const payload = { v: 1, n, e: exp, i: id, o: SECRETS.owner, at: new Date().toISOString().slice(0, 10), k: SECRETS.dataKey };
-  const body = b64u(new TextEncoder().encode(JSON.stringify(payload)));
-  const key = await crypto.subtle.importKey('jwk', SECRETS.privateJwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(body)));
-  const token = `TSL1.${body}.${b64u(sig)}`;
-  $('#out').value = token; $('#msg').textContent = `✅ ${n} – лиценз ${id} үүслээ`;
-  const all = load(); all.unshift({ at: new Date().toISOString(), n, e: exp, i: id, token });
-  try { localStorage.setItem(LS, JSON.stringify(all)); } catch {}
-  list();
+  e.preventDefault(); $('#msg').textContent = '';
+  const n = $('#n').value.trim(), device = norm($('#dev').value), exp = $('#noexp').checked ? '' : $('#e').value;
+  if (device.length !== 8 || [...device].some(c => !ABC.includes(c))) { $('#msg').textContent = '⚠️ Төхөөрөмжийн ID 8 оронтой байх ёстой (системийн лицензийн цонхонд харагдана).'; return; }
+  if (!$('#noexp').checked && !exp) { $('#msg').textContent = '⚠️ Хугацаа сонгох эсвэл «Хугацаагүй»-г чагтлана уу.'; return; }
+  if (exp && exp < today()) { $('#msg').textContent = '⚠️ Хугацаа өнгөрсөн огноо байна.'; return; }
+  const dup = reg.find(x => x.device === device && (!x.e || x.e >= today()));
+  if (dup && !confirm(`Энэ төхөөрөмжид (${fmt(device)}) «${dup.n}» нэр дээр идэвхтэй лиценз байна. Дахин олгох уу?`)) return;
+  const x = { id: rnd(6), at: new Date().toISOString(), n, note: $('#note').value.trim(), e: exp, device, code: rnd(8) };
+  await downloadLic(x);
+  reg.push(x); persist(); last = x; list();
+  $('#code').textContent = fmt(x.code); $('#res').style.display = 'flex';
+  $('#msg').textContent = `✅ ${n} – лиценз №${x.id}`;
 };
-$('#copy').onclick = () => $('#out').value && copy($('#out').value);
-list();
+$('#copy-code').onclick = e => last && copy(fmt(last.code), e.target);
+$('#copy-msg').onclick = e => last && copy(sendText(last), e.target);
+$('#re-dl').onclick = () => last && downloadLic(last);
+
+// ---------- Жагсаалт ----------
+function status(x) {
+  if (!x.e) return ['inf', 'Хугацаагүй'];
+  const d = Math.round((new Date(x.e) - new Date(today())) / 864e5);
+  if (d < 0) return ['exp', 'Дууссан'];
+  if (d <= 30) return ['soon', `${d} хоног үлдсэн`];
+  return ['ok', `${d} хоног үлдсэн`];
+}
+function list() {
+  const q = $('#q').value.trim().toLowerCase(), f = $('#flt').value;
+  let rows = reg.filter(x => !q || [x.n, x.note, x.device, fmt(x.device), x.id].join(' ').toLowerCase().includes(q));
+  rows = rows.filter(x => { const s = status(x)[0]; return f === 'all' || (f === 'ok' && (s === 'ok' || s === 'inf' || s === 'soon')) || s === f; });
+  rows.sort((a, b) => String(a[sortKey] || '9999').localeCompare(String(b[sortKey] || '9999')) * sortDir);
+  const cnt = k => reg.filter(x => status(x)[0] === k).length;
+  $('#stats').innerHTML = `<span class="stat">Нийт <b>${reg.length}</b></span><span class="stat">Идэвхтэй <b>${cnt('ok') + cnt('inf') + cnt('soon')}</b></span>
+    <span class="stat">30 хоногт дуусах <b>${cnt('soon')}</b></span><span class="stat">Дууссан <b>${cnt('exp')}</b></span>`;
+  $('#list').innerHTML = rows.map(x => { const [s, t] = status(x); return `<tr class="${s === 'exp' ? 'exp' : ''}">
+    <td>${esc(x.at.slice(0, 10))}</td><td><b>${esc(x.n)}</b></td><td>${esc(x.note)}</td>
+    <td>${esc(x.e || '—')}<br><span class="badge b-${s}">${t}</span></td>
+    <td class="mono">${esc(fmt(x.device))}</td><td class="mono">${esc(x.id)}</td>
+    <td class="mono"><span data-show="${x.id}">••••-••••</span></td>
+    <td class="row" style="flex-wrap:nowrap">
+      <button class="btn small" data-act="dl" data-id="${x.id}" title="Лицензийн файл дахин татах">📥</button>
+      <button class="btn small" data-act="msg" data-id="${x.id}" title="Илгээх мессеж хуулах">✉️</button>
+      <button class="btn small" data-act="ext" data-id="${x.id}" title="Сунгах">⏩ Сунгах</button>
+      <button class="btn small" data-act="del" data-id="${x.id}" title="Бүртгэлээс хасах">🗑️</button></td></tr>`; }).join('')
+    || '<tr><td colspan="8" class="muted">Бүртгэл хоосон байна</td></tr>';
+  document.querySelectorAll('[data-show]').forEach(el => el.onclick = () => { const x = reg.find(r => r.id === el.dataset.show); el.textContent = el.textContent.includes('•') ? fmt(x.code) : '••••-••••'; });
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
+    const x = reg.find(r => r.id === b.dataset.id);
+    if (b.dataset.act === 'dl') downloadLic(x);
+    if (b.dataset.act === 'msg') copy(sendText(x), b);
+    if (b.dataset.act === 'del' && confirm(`«${x.n}» (№${x.id})-ийг бүртгэлээс хасах уу?\nАнхаар: аль хэдийн илгээсэн лиценз хугацаа дуусах хүртэл ажилласаар байна.`)) { reg = reg.filter(r => r !== x); persist(); list(); }
+    if (b.dataset.act === 'ext') {
+      $('#n').value = x.n; $('#note').value = x.note || ''; $('#dev').value = fmt(x.device); $('#noexp').checked = false; $('#e').disabled = false; $('#e').value = '';
+      $('#e').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); $('#msg').textContent = '⏩ Шинэ хугацаагаа сонгоод «Лиценз үүсгэх» дарна уу.';
+    }
+  });
+}
+document.querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { sortDir = sortKey === th.dataset.s ? -sortDir : 1; sortKey = th.dataset.s; list(); });
+$('#q').oninput = list; $('#flt').onchange = list;
+
+// ---------- Хадгалах ----------
+function saveSelf() {
+  const html = SNAPSHOT.replace(/const REGISTRY = \[[\s\S]*?\];\n/, () => `const REGISTRY = ${JSON.stringify(reg).replace(/</g, '\\u003c')};\n`);
+  download(html, 'litsenz_menejer.html', 'text/html');
+  try { localStorage.removeItem(LS_DIRTY); } catch {}
+  showDirty();
+  alert('✅ Менежер бүртгэлтэйгээ татагдлаа. Хуучин litsenz_menejer.html файлынхаа оронд энэ шинэ файлыг хадгалж, нөөц хуулбар авна уу.');
+}
+$('#save-self').onclick = saveSelf; $('#save-self2').onclick = saveSelf;
+$('#csv').onclick = () => {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Олгосон', 'Эзэмшигч', 'Утас/тэмдэглэл', 'Хугацаа', 'Төлөв', 'Төхөөрөмжийн ID', 'Дугаар', 'Код']]
+    .concat(reg.map(x => [x.at.slice(0, 10), x.n, x.note, x.e || 'Хугацаагүй', status(x)[1], fmt(x.device), x.id, fmt(x.code)]));
+  download('\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), `litsenz_burtgel_${today()}.csv`, 'text/csv');
+};
+if (!SECRETS) { document.querySelector('main').innerHTML = '<div class="card warn">Энэ бол загвар файл. tools/license/build.js-ээр үүсгэсэн менежерийг ашиглана уу.</div>'; }
+else { list(); showDirty(); }
 </script>
 </body>
 </html>
