@@ -852,7 +852,7 @@ function start(ORIGINAL) {
         ${planTable(g, d, false)}
         <p style="font-size:9pt">Тайлбар: Уялдаа – цэнхэр (бусад чиглэлийн суралцахуйн үр дүнтэй уялдуулах сар; уялдах үр дүнгийн агуулгыг тухайн мөрийн доор бичив); Давтамж – ногоон (давтан хэрэгжүүлэх сар).</p>
         <p style="font-size:9pt">Суралцахуйн үр дүнг "Сургуулийн өмнөх боловсролын сургалтын хөтөлбөр" (2025)-ийн ${esc(g.level)}-ээс авав.</p>
-        <p style="font-weight:bold;margin-top:14pt">БОЛОВСРУУЛСАН<br>БАГШ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${esc(g.teacher)}</p>
+        <p style="font-weight:bold;margin-top:14pt;text-align:center" align="center">БОЛОВСРУУЛСАН<br>БАГШ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${esc(g.teacher)}</p>
       </div>`;
     }).join('');
   }
@@ -1361,7 +1361,7 @@ function start(ORIGINAL) {
   }
 
   // ---------- Баримт бичиг (хэвлэх / Word) ----------
-  const sign = g => `<p class="sig">БОЛОВСРУУЛСАН<br>БАГШ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${esc(g.teacher)}</p>`;
+  const sign = g => `<p class="sig" align="center" style="text-align:center">БОЛОВСРУУЛСАН<br>БАГШ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${esc(g.teacher)}</p>`;
   const page = html => `<div class="pdoc">${html}</div>`;
 
   function filterDoc(g, m, mo) {
@@ -1439,7 +1439,7 @@ function start(ORIGINAL) {
     .mdocs p { margin: 4pt 0; }
     .mdocs .ttl { text-align: center; font-weight: bold; margin: 8pt 0; }
     .mdocs .ctr { text-align: center; }
-    .mdocs .sig { font-weight: bold; margin-top: 14pt; }
+    .mdocs .sig { font-weight: bold; margin-top: 14pt; text-align: center; }
     .mdocs table.nob { width: 100%; border: none; } .mdocs table.nob td { border: none; }
     .mdocs td.appr { width: 42%; font-weight: bold; }
     .mdocs table.dt { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 10pt; }
