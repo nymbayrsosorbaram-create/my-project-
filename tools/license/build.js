@@ -13,7 +13,7 @@ if (secPath.endsWith('.html')) {
   const r = raw.match(/const REGISTRY = (\[[\s\S]*?\]);\n/);
   if (r) registry = JSON.parse(r[1]);
 } else sec = JSON.parse(raw);
-if (!sec.dataKey) throw new Error('Нууц түлхүүр (dataKey) олдсонгүй');
+if (!sec.groupKeys) throw new Error('Бүлгийн нууц түлхүүр (groupKeys) олдсонгүй – keygen.js-ээр шинээр үүсгэнэ үү');
 sec.owner = sec.owner || 'Зүүнбаян-Улаан сумын хүүхдийн цэцэрлэг';
 
 const root = path.resolve(__dirname, '..', '..');
@@ -22,11 +22,18 @@ const DATA_RE = /<script id="plan-data" type="application\/json">([\s\S]*?)<\/sc
 const CFG_RE = /<script id="license-pub" type="application\/json">null<\/script>/;
 const m = html.match(DATA_RE);
 if (!m || !CFG_RE.test(html)) throw new Error('index.html-д plan-data/license-pub олдсонгүй – эхлээд python3 tools/build.py');
-const plain = Buffer.from(JSON.stringify(JSON.parse(m[1])), 'utf8');
-const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', Buffer.from(sec.dataKey, 'base64'), iv);
-const ct = Buffer.concat([cipher.update(zlib.gzipSync(plain, { level: 9 })), cipher.final(), cipher.getAuthTag()]);
-const payload = JSON.stringify({ licensed: { v: 2, gzip: true, iv: iv.toString('base64'), ct: ct.toString('base64') } });
-const cfg = JSON.stringify({ v: 2, owner: sec.owner });
+const data = JSON.parse(m[1]);
+// Бүлэг бүрийг өөрийн түлхүүрээр тусад нь шифрлэнэ
+const groups = data.groups.map(g => {
+  const key = sec.groupKeys[g.name];
+  if (!key) throw new Error('Түлхүүр алга: ' + g.name);
+  const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', Buffer.from(key, 'base64'), iv);
+  const ct = Buffer.concat([cipher.update(zlib.gzipSync(Buffer.from(JSON.stringify(g), 'utf8'), { level: 9 })), cipher.final(), cipher.getAuthTag()]);
+  return { name: g.name, iv: iv.toString('base64'), ct: ct.toString('base64') };
+});
+const { groups: _g, ...common } = data;
+const payload = JSON.stringify({ licensed: { v: 3, common, groups } });
+const cfg = JSON.stringify({ v: 3, owner: sec.owner });
 const out = html
   .replace(DATA_RE, () => `<script id="plan-data" type="application/json">${payload}</script>`)
   .replace(CFG_RE, () => `<script id="license-pub" type="application/json">${cfg}</script>`);
@@ -34,7 +41,7 @@ fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, 'tsetserleg_tolovlogoo.html'), out);
 
 const admin = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8')
-  .replace('/*__SECRETS__*/null', () => JSON.stringify({ v: 2, dataKey: sec.dataKey, owner: sec.owner }))
+  .replace('/*__SECRETS__*/null', () => JSON.stringify({ v: 3, groupKeys: sec.groupKeys, owner: sec.owner }))
   .replace('/*__REGISTRY__*/[]', () => JSON.stringify(registry));
 fs.writeFileSync(path.join(outDir, 'litsenz_menejer.html'), admin);
 console.log('OK', (out.length / 1e6).toFixed(2) + 'MB', '→', outDir, '| бүртгэл:', registry.length);

@@ -36,6 +36,8 @@
   .stats { display: flex; gap: 10px; flex-wrap: wrap; }
   .stat { border: 2.5px solid var(--ink); border-radius: 14px; padding: 6px 12px; background: #fff; }
   .stat b { font-size: 20px; }
+  .grp { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; border: 2.5px dashed var(--ink); border-radius: 14px; padding: 8px 12px; background: #fff; }
+  .grp label { font-size: 14px; }
 </style>
 </head>
 <body>
@@ -59,6 +61,12 @@
       <label>Төхөөрөмжийн ID * <span class="muted">(хүнээс авна)</span><input id="dev" class="big" required maxlength="9" placeholder="XXXX-XXXX" spellcheck="false"></label>
       <label>Хүчинтэй хугацаа (хүртэл)<input id="e" type="date"></label>
     </div>
+    <div class="grp"><b>Нэвтрэх бүлэг *</b>
+      <label class="chk"><input type="checkbox" name="g" value="БАГА"> 🐣 Бага</label>
+      <label class="chk"><input type="checkbox" name="g" value="ДУНД"> 🐰 Дунд</label>
+      <label class="chk"><input type="checkbox" name="g" value="АХЛАХ"> 🦁 Ахлах</label>
+      <label class="chk"><input type="checkbox" name="g" value="БЭЛТГЭЛ"> 🎒 Бэлтгэл</label>
+      <button type="button" class="btn small" id="g-all">Бүх бүлэг (зохиогч)</button></div>
     <label class="chk"><input type="checkbox" id="noexp"> Хугацаагүй</label>
     <div class="row"><button class="btn primary">🔑 Лиценз үүсгэх</button><span class="muted" id="msg"></span></div>
     <div class="result" id="res">
@@ -80,7 +88,7 @@
     </div>
     <div class="scroll"><table><thead><tr>
       <th data-s="at">Олгосон</th><th data-s="n">Эзэмшигч</th><th data-s="note">Утас / тэмдэглэл</th><th data-s="e">Хугацаа</th>
-      <th data-s="device">Төхөөрөмж</th><th data-s="id">Дугаар</th><th>Код</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+      <th data-s="gl">Бүлэг</th><th data-s="device">Төхөөрөмж</th><th data-s="id">Дугаар</th><th>Код</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
     <span class="muted">Баганын нэр дээр дарж эрэмбэлнэ. «Сунгах» нь ижил хүн, төхөөрөмжид шинэ хугацаатай шинэ лиценз олгоно.</span>
   </div>
 </main>
@@ -102,7 +110,7 @@ const TR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:
 const latin = s => s.toLowerCase().split('').map(c => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || 'litsenz';
 
 // ---------- Бүртгэл: файлд шингэсэн + энэ хөтөчид хадгалсан ----------
-const LS = 'kg-license-admin:registry2', LS_DIRTY = 'kg-license-admin:dirty2';
+const LS = 'kg-license-admin:registry3', LS_DIRTY = 'kg-license-admin:dirty3';
 function load() {
   let local = []; try { local = JSON.parse(localStorage.getItem(LS)) || []; } catch {}
   const map = new Map(REGISTRY.map(x => [x.id, x]));
@@ -121,12 +129,14 @@ function showDirty() {
 
 // ---------- Лиценз үүсгэх ----------
 async function makeLicense(x) {
-  const salt = enc.encode(['TSL2', x.device, x.id, x.n, x.e || '-', SECRETS.owner || ''].join('|'));
+  const salt = enc.encode(['TSL3', x.device, x.id, x.n, x.e || '-', SECRETS.owner || '', x.g.join('+')].join('|'));
   const base = await crypto.subtle.importKey('raw', enc.encode(x.code), 'PBKDF2', false, ['deriveKey']);
   const kek = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 300000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const wk = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, unb64(SECRETS.dataKey)));
-  return { v: 2, id: x.id, n: x.n, e: x.e, o: SECRETS.owner || '', device: x.device, issued: x.at.slice(0, 10), iter: 300000, iv: b64(iv), wk: b64(wk) };
+  // Зөвхөн зөвшөөрсөн бүлгүүдийн түлхүүрийг ороож өгнө
+  const bundle = Object.fromEntries(x.g.map(n => [n, SECRETS.groupKeys[n]]));
+  const wk = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, enc.encode(JSON.stringify(bundle))));
+  return { v: 3, id: x.id, n: x.n, e: x.e, o: SECRETS.owner || '', device: x.device, g: x.g, issued: x.at.slice(0, 10), iter: 300000, iv: b64(iv), wk: b64(wk) };
 }
 function download(text, name, type) {
   const a = document.createElement('a');
@@ -136,7 +146,9 @@ function download(text, name, type) {
 async function downloadLic(x) {
   download(JSON.stringify(await makeLicense(x), null, 1), `litsenz_${latin(x.n)}_${x.id}.tslic`, 'application/json');
 }
-const sendText = x => `Сайн байна уу! Цэцэрлэгийн жилийн төлөвлөгөөний системийн лиценз:\n• Эзэмшигч: ${x.n}\n• Хугацаа: ${x.e ? x.e + ' хүртэл' : 'хугацаагүй'}\n• Код: ${fmt(x.code)}\nХавсаргасан лицензийн файлыг (${`litsenz_${latin(x.n)}_${x.id}.tslic`}) системийн «Лицензийн файл сонгох» хэсэгт оруулаад кодоо бичнэ үү. Энэ лиценз зөвхөн таны компьютер (ID ${fmt(x.device)}) дээр ажиллана.`;
+const GT = { 'БАГА': 'Бага', 'ДУНД': 'Дунд', 'АХЛАХ': 'Ахлах', 'БЭЛТГЭЛ': 'Бэлтгэл' };
+const gLabel = g => (g || []).length >= 4 ? 'Бүх бүлэг' : (g || []).map(x => GT[x]).join(', ');
+const sendText = x => `Сайн байна уу! Цэцэрлэгийн жилийн төлөвлөгөөний системийн лиценз:\n• Эзэмшигч: ${x.n}\n• Бүлэг: ${gLabel(x.g)}\n• Хугацаа: ${x.e ? x.e + ' хүртэл' : 'хугацаагүй'}\n• Код: ${fmt(x.code)}\nХавсаргасан лицензийн файлыг (${`litsenz_${latin(x.n)}_${x.id}.tslic`}) системийн «Лицензийн файл сонгох» хэсэгт оруулаад кодоо бичнэ үү. Энэ лиценз зөвхөн таны компьютер (ID ${fmt(x.device)}) дээр ажиллана.`;
 async function copy(t, el) { try { await navigator.clipboard.writeText(t); if (el) { const o = el.textContent; el.textContent = '✅ Хуулагдлаа'; setTimeout(() => el.textContent = o, 1500); } } catch { prompt('Хуулна уу:', t); } }
 
 $('#dev').oninput = e => { const c = norm(e.target.value).slice(0, 8); e.target.value = c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c; };
@@ -147,9 +159,11 @@ $('#f').onsubmit = async e => {
   if (device.length !== 8 || [...device].some(c => !ABC.includes(c))) { $('#msg').textContent = '⚠️ Төхөөрөмжийн ID 8 оронтой байх ёстой (системийн лицензийн цонхонд харагдана).'; return; }
   if (!$('#noexp').checked && !exp) { $('#msg').textContent = '⚠️ Хугацаа сонгох эсвэл «Хугацаагүй»-г чагтлана уу.'; return; }
   if (exp && exp < today()) { $('#msg').textContent = '⚠️ Хугацаа өнгөрсөн огноо байна.'; return; }
+  const g = [...document.querySelectorAll('input[name=g]:checked')].map(c => c.value);
+  if (!g.length) { $('#msg').textContent = '⚠️ Нэвтрэх бүлгээ (дор хаяж нэгийг) сонгоно уу.'; return; }
   const dup = reg.find(x => x.device === device && (!x.e || x.e >= today()));
   if (dup && !confirm(`Энэ төхөөрөмжид (${fmt(device)}) «${dup.n}» нэр дээр идэвхтэй лиценз байна. Дахин олгох уу?`)) return;
-  const x = { id: rnd(6), at: new Date().toISOString(), n, note: $('#note').value.trim(), e: exp, device, code: rnd(8) };
+  const x = { id: rnd(6), at: new Date().toISOString(), n, note: $('#note').value.trim(), e: exp, device, g, gl: gLabel(g), code: rnd(8) };
   await downloadLic(x);
   reg.push(x); persist(); last = x; list();
   $('#code').textContent = fmt(x.code); $('#res').style.display = 'flex';
@@ -169,7 +183,7 @@ function status(x) {
 }
 function list() {
   const q = $('#q').value.trim().toLowerCase(), f = $('#flt').value;
-  let rows = reg.filter(x => !q || [x.n, x.note, x.device, fmt(x.device), x.id].join(' ').toLowerCase().includes(q));
+  let rows = reg.filter(x => !q || [x.n, x.note, x.device, fmt(x.device), x.id, gLabel(x.g)].join(' ').toLowerCase().includes(q));
   rows = rows.filter(x => { const s = status(x)[0]; return f === 'all' || (f === 'ok' && (s === 'ok' || s === 'inf' || s === 'soon')) || s === f; });
   rows.sort((a, b) => String(a[sortKey] || '9999').localeCompare(String(b[sortKey] || '9999')) * sortDir);
   const cnt = k => reg.filter(x => status(x)[0] === k).length;
@@ -178,14 +192,14 @@ function list() {
   $('#list').innerHTML = rows.map(x => { const [s, t] = status(x); return `<tr class="${s === 'exp' ? 'exp' : ''}">
     <td>${esc(x.at.slice(0, 10))}</td><td><b>${esc(x.n)}</b></td><td>${esc(x.note)}</td>
     <td>${esc(x.e || '—')}<br><span class="badge b-${s}">${t}</span></td>
-    <td class="mono">${esc(fmt(x.device))}</td><td class="mono">${esc(x.id)}</td>
+    <td>${esc(gLabel(x.g))}</td><td class="mono">${esc(fmt(x.device))}</td><td class="mono">${esc(x.id)}</td>
     <td class="mono"><span data-show="${x.id}">••••-••••</span></td>
     <td class="row" style="flex-wrap:nowrap">
       <button class="btn small" data-act="dl" data-id="${x.id}" title="Лицензийн файл дахин татах">📥</button>
       <button class="btn small" data-act="msg" data-id="${x.id}" title="Илгээх мессеж хуулах">✉️</button>
       <button class="btn small" data-act="ext" data-id="${x.id}" title="Сунгах">⏩ Сунгах</button>
       <button class="btn small" data-act="del" data-id="${x.id}" title="Бүртгэлээс хасах">🗑️</button></td></tr>`; }).join('')
-    || '<tr><td colspan="8" class="muted">Бүртгэл хоосон байна</td></tr>';
+    || '<tr><td colspan="9" class="muted">Бүртгэл хоосон байна</td></tr>';
   document.querySelectorAll('[data-show]').forEach(el => el.onclick = () => { const x = reg.find(r => r.id === el.dataset.show); el.textContent = el.textContent.includes('•') ? fmt(x.code) : '••••-••••'; });
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
     const x = reg.find(r => r.id === b.dataset.id);
@@ -193,13 +207,15 @@ function list() {
     if (b.dataset.act === 'msg') copy(sendText(x), b);
     if (b.dataset.act === 'del' && confirm(`«${x.n}» (№${x.id})-ийг бүртгэлээс хасах уу?\nАнхаар: аль хэдийн илгээсэн лиценз хугацаа дуусах хүртэл ажилласаар байна.`)) { reg = reg.filter(r => r !== x); persist(); list(); }
     if (b.dataset.act === 'ext') {
-      $('#n').value = x.n; $('#note').value = x.note || ''; $('#dev').value = fmt(x.device); $('#noexp').checked = false; $('#e').disabled = false; $('#e').value = '';
+      $('#n').value = x.n; $('#note').value = x.note || ''; $('#dev').value = fmt(x.device);
+      document.querySelectorAll('input[name=g]').forEach(c => c.checked = (x.g || []).includes(c.value)); $('#noexp').checked = false; $('#e').disabled = false; $('#e').value = '';
       $('#e').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); $('#msg').textContent = '⏩ Шинэ хугацаагаа сонгоод «Лиценз үүсгэх» дарна уу.';
     }
   });
 }
 document.querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { sortDir = sortKey === th.dataset.s ? -sortDir : 1; sortKey = th.dataset.s; list(); });
 $('#q').oninput = list; $('#flt').onchange = list;
+$('#g-all').onclick = () => document.querySelectorAll('input[name=g]').forEach(c => c.checked = true);
 
 // ---------- Хадгалах ----------
 function saveSelf() {
@@ -212,8 +228,8 @@ function saveSelf() {
 $('#save-self').onclick = saveSelf; $('#save-self2').onclick = saveSelf;
 $('#csv').onclick = () => {
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Олгосон', 'Эзэмшигч', 'Утас/тэмдэглэл', 'Хугацаа', 'Төлөв', 'Төхөөрөмжийн ID', 'Дугаар', 'Код']]
-    .concat(reg.map(x => [x.at.slice(0, 10), x.n, x.note, x.e || 'Хугацаагүй', status(x)[1], fmt(x.device), x.id, fmt(x.code)]));
+  const rows = [['Олгосон', 'Эзэмшигч', 'Утас/тэмдэглэл', 'Бүлэг', 'Хугацаа', 'Төлөв', 'Төхөөрөмжийн ID', 'Дугаар', 'Код']]
+    .concat(reg.map(x => [x.at.slice(0, 10), x.n, x.note, gLabel(x.g), x.e || 'Хугацаагүй', status(x)[1], fmt(x.device), x.id, fmt(x.code)]));
   download('\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), `litsenz_burtgel_${today()}.csv`, 'text/csv');
 };
 if (!SECRETS) { document.querySelector('main').innerHTML = '<div class="card warn">Энэ бол загвар файл. tools/license/build.js-ээр үүсгэсэн менежерийг ашиглана уу.</div>'; }

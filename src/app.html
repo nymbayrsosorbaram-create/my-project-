@@ -409,11 +409,12 @@ const LICENSE = (() => {
     return d;
   }
   async function unwrap(lic, code) {
-    const salt = enc.encode(['TSL2', lic.device, lic.id, lic.n, lic.e || '-', lic.o || ''].join('|'));
+    const salt = enc.encode(['TSL3', lic.device, lic.id, lic.n, lic.e || '-', lic.o || '', (lic.g || []).join('+')].join('|'));
     const base = await crypto.subtle.importKey('raw', enc.encode(norm(code)), 'PBKDF2', false, ['deriveKey']);
     const kek = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: lic.iter || 300000, hash: 'SHA-256' }, base,
       { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    return b64(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(lic.iv) }, kek, unb64(lic.wk))));
+    // Лицензэд зөвхөн зөвшөөрсөн бүлгүүдийн түлхүүр {БАГА: key, ...} ороогдсон байна
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(lic.iv) }, kek, unb64(lic.wk))));
   }
   const expired = l => l.e && l.e < today();
   function screen(msg) {
@@ -445,9 +446,10 @@ const LICENSE = (() => {
         err.textContent = ''; lic = null; $l('#lic-info').textContent = '';
         try {
           const x = JSON.parse(await e.target.files[0].text());
-          if (x.v !== 2 || !x.wk || !x.device) throw 0;
+          if (x.v === 2) { err.textContent = '⚠️ Энэ бол хуучин хэлбэрийн лиценз. Лиценз олгогчоос шинэ лиценз авна уу.'; return; }
+          if (x.v !== 3 || !x.wk || !x.device || !Array.isArray(x.g)) throw 0;
           lic = x;
-          $l('#lic-info').textContent = `✔ ${x.n} · ${x.e ? x.e + ' хүртэл' : 'хугацаагүй'} · №${x.id}`;
+          $l('#lic-info').textContent = `✔ ${x.n} · ${groupLabel(x.g)} · ${x.e ? x.e + ' хүртэл' : 'хугацаагүй'} · №${x.id}`;
           if (x.device !== dev) err.textContent = `⛔ Энэ лиценз өөр төхөөрөмжид (${fmt(x.device)}) олгогдсон байна. Энэ компьютерийн ID: ${fmt(dev)}.`;
           else if (expired(x)) err.textContent = `⏰ Энэ лицензийн хугацаа ${x.e}-нд дууссан байна.`;
         } catch { err.textContent = '❌ Лицензийн файл буруу байна.'; }
@@ -460,8 +462,9 @@ const LICENSE = (() => {
         if (norm($l('#lic-code').value).length !== 8) { err.textContent = 'Код 8 оронтой байна.'; return; }
         btn.disabled = true; btn.textContent = '⏳ Шалгаж байна...';
         try {
-          const k = await unwrap(lic, $l('#lic-code').value);
-          const act = { n: lic.n, e: lic.e, id: lic.id, o: lic.o, device: lic.device, k };
+          const keys = await unwrap(lic, $l('#lic-code').value);
+          const act = { v: 3, n: lic.n, e: lic.e, id: lic.id, o: lic.o, device: lic.device, g: lic.g, keys,
+            k: lic.g.map(n => n + ':' + keys[n]).join('|') };
           try { localStorage.setItem(KEY, JSON.stringify(act)); } catch {}
           el.remove(); document.body.classList.remove('locked'); resolve(act);
         } catch { err.textContent = '❌ Код буруу байна.'; btn.disabled = false; btn.textContent = '✅ Идэвхжүүлэх'; }
@@ -473,7 +476,7 @@ const LICENSE = (() => {
     async ensure() {
       if (!window.crypto?.subtle) return screen('Энэ хөтөч лиценз шалгах боломжгүй. Chrome, Edge-ийн шинэ хувилбар ашиглана уу.');
       let a = null; try { a = JSON.parse(localStorage.getItem(KEY)); } catch {}
-      if (a && a.k && a.device === deviceId()) {
+      if (a && a.v === 3 && a.keys && a.device === deviceId()) {
         if (expired(a)) return screen(`⏰ Таны лицензийн хугацаа ${a.e}-нд дууссан. Шинэ лиценз авна уу.`);
         return a;
       }
@@ -484,13 +487,23 @@ const LICENSE = (() => {
 })();
 
 // Лицензийн түлхүүрт агуулагдах өгөгдлийн түлхүүрээр (AES-GCM) тайлах
-async function openLicensed(P, kB64) {
+// Бүлэг бүр тусдаа түлхүүрээр шифрлэгдсэн; лицензэд байгаа бүлгүүдийг л тайлна
+async function openLicensed(P, keys) {
+  if (P.v !== 3) throw new Error('version');
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey('raw', unb64(kB64), 'AES-GCM', false, ['decrypt']);
-  let pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(P.iv) }, key, unb64(P.ct)));
-  if (P.gzip) pt = new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  return JSON.parse(new TextDecoder().decode(pt));
+  const groups = [];
+  for (const G of P.groups) {
+    if (!keys[G.name]) continue;
+    const key = await crypto.subtle.importKey('raw', unb64(keys[G.name]), 'AES-GCM', false, ['decrypt']);
+    let pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(G.iv) }, key, unb64(G.ct)));
+    pt = new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    groups.push(JSON.parse(new TextDecoder().decode(pt)));
+  }
+  if (!groups.length) throw new Error('nogroups');
+  return { ...P.common, groups };
 }
+const GROUP_TITLE = { 'БАГА': 'Бага', 'ДУНД': 'Дунд', 'АХЛАХ': 'Ахлах', 'БЭЛТГЭЛ': 'Бэлтгэл' };
+const groupLabel = g => (g || []).length >= 4 ? 'Бүх бүлэг' : (g || []).map(x => GROUP_TITLE[x] || x).join(', ') + ' бүлэг';
 // Кодтой файлыг лицензтэй хувилбарт лицензийн түлхүүртэй хослуулж шифрлэнэ (лицензгүй хүн нээж чадахгүй)
 const codeWithLicense = code => LIC ? `${code}|${LIC.k}` : code;
 
@@ -521,7 +534,8 @@ function showLockScreen(L) {
 }
 
 function start(ORIGINAL) {
-  const KEY = 'kg-annual-plan-v1';
+  // Лицензтэй хувилбарт зөвшөөрөгдсөн бүлгийн бүрдлээр тусдаа хадгална
+  const KEY = LIC ? 'kg-annual-plan-v1:' + LIC.g.join('+') : 'kg-annual-plan-v1';
   const MONTHS = ORIGINAL.months;               // ['09',...,'05']
   const TERMS = [['1 улирал', 3], ['2 улирал', 3], ['3 улирал', 3]];
   const GROUP_EM = { 'БАГА': '🐣', 'ДУНД': '🐰', 'АХЛАХ': '🦁', 'БЭЛТГЭЛ': '🎒' };
@@ -536,6 +550,8 @@ function start(ORIGINAL) {
 
   let data;
   try { data = JSON.parse(localStorage.getItem(KEY)) || clone(ORIGINAL); } catch { data = clone(ORIGINAL); }
+  // Зөвшөөрөгдөөгүй бүлгийг хасаж, шинээр нэмэгдсэн бүлгийг нэмнэ (дарааллыг ORIGINAL-аар)
+  data.groups = ORIGINAL.groups.map(o => data.groups.find(g => g.name === o.name) || clone(o));
   const ui = { g: 0, view: 'overview' };   // view: 'overview' | 'info' | direction index
   try { Object.assign(ui, JSON.parse(localStorage.getItem(KEY + ':ui')) || {}); } catch {}
   if (!data.groups[ui.g]) ui.g = 0;
@@ -619,7 +635,7 @@ function start(ORIGINAL) {
   function render() {
     saveUi();
     const g = G();
-    $('#hdr-sub').textContent = `${title(g.school)} · ${g.year} оны хичээлийн жил` + (LIC ? ` · 🪪 Лиценз: ${LIC.n}` : '');
+    $('#hdr-sub').textContent = `${title(g.school)} · ${g.year} оны хичээлийн жил` + (LIC ? ` · 🪪 Лиценз: ${LIC.n} (${groupLabel(LIC.g)})` : '');
     $('#groups').innerHTML = data.groups.map((x, i) =>
       `<button data-g="${i}" class="${i === ui.g ? 'active' : ''}"><span class="em" aria-hidden="true">${gem(x)}</span><span><b>${title(x.name)} бүлэг</b><span class="lv">${esc(x.level)}</span></span></button>`).join('');
     $('#groups').querySelectorAll('button').forEach(b => b.onclick = () => { ui.g = +b.dataset.g; render(); });
@@ -685,6 +701,7 @@ function start(ORIGINAL) {
         <div class="formgrid">
           <label>Лиценз эзэмшигч<div class="ro">${esc(LIC.n)}</div></label>
           <label>Хүчинтэй хугацаа<div class="ro">${LIC.e ? esc(LIC.e) + ' хүртэл' : 'Хугацаагүй'}</div></label>
+          <label>Нэвтрэх бүлэг<div class="ro">${esc(groupLabel(LIC.g))}</div></label>
           <label>Лицензийн дугаар<div class="ro">${esc(LIC.id || '')}</div></label>
           <label>Төхөөрөмжийн ID<div class="ro">${esc(LICENSE.fmt(LIC.device || ''))}</div></label>
           <label>Олгосон<div class="ro">${esc(LIC.o || 'Зүүнбаян-Улаан сумын хүүхдийн цэцэрлэг')}</div></label>
@@ -1454,7 +1471,7 @@ function start(ORIGINAL) {
   if (LIC_CFG) LIC = await LICENSE.ensure();
   if (PAYLOAD && PAYLOAD.locked) { document.body.classList.add('locked'); showLockScreen(PAYLOAD.locked); return; }
   if (PAYLOAD && PAYLOAD.licensed) {
-    try { start(await openLicensed(PAYLOAD.licensed, LIC.k)); }
+    try { start(await openLicensed(PAYLOAD.licensed, LIC.keys)); }
     catch { LICENSE.forget(); alert('Энэ лиценз энэ хувилбарын системд тохирохгүй байна. Шинэ лиценз авна уу.'); location.reload(); }
     return;
   }
