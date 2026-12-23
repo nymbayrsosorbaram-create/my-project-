@@ -286,6 +286,12 @@ label.av::after{background:var(--acc);color:#fff;border:2px solid var(--card)}
 .kgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .ibn{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:16px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
 .ibn .sp{flex:1}
+.lgn{max-width:470px;margin:36px auto;display:grid;gap:16px;padding:26px 28px}
+.lgn label{display:grid;gap:6px;font-weight:800}
+body.lgnb .tools [data-act=bak],body.lgnb .tools [data-act=rst],body.lgnb .tools [data-act=chg]{display:none}
+.arows{display:grid;gap:10px}
+.arow{display:grid;grid-template-columns:minmax(0,1.4fr) 9em minmax(8em,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.arow{grid-template-columns:minmax(0,1fr) auto}.arow input{grid-column:1/-1}}
 .nc .qa{background:color-mix(in srgb,#f06a8f 12%,var(--card));border-radius:14px;padding:10px 14px;margin:8px 0;line-height:1.6}
 .rch{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
 .rch button{text-align:left;padding:16px 18px;border-radius:18px;line-height:1.35}
@@ -429,14 +435,33 @@ S.notes??=[];S.n??={};S.m??={};
 S.groups.forEach(g=>{if(g.teacher==='Г. Энхжаргал'||g.teacher==='золцэцэг')g.teacher='Б. Золцэцэг'});
 let ui={hk:'all',g:S.groups[0]?.id,ek:null,ec:0,mode:'kid',kid:null,per:'g',sy:0,nk:null,nd:null};
 try{Object.assign(ui,JSON.parse(sessionStorage.getItem('ajiglalt-ui3')||'{}'))}catch(e){}
+/* ===== Нэвтрэх эрх (лиценз): эрхлэгч бүх бүлэг, багш зөвхөн өөрийн бүлэг ===== */
+let FULL=null;
+const locked=()=>!!S.auth?.admin,isT=()=>locked()&&!!ui.role&&ui.role!=='admin';
+function proj(F,gid){const g=F.groups.find(x=>x.id===gid),kids=F.kids.filter(k=>k.gid===gid),ids=new Set(kids.map(k=>k.id));
+  const pm=o=>{const r={};for(const q in o||{}){r[q]={};for(const k in o[q])if(ids.has(k))r[q][k]=o[q][k]}return r};
+  return{...F,groups:g?[g]:[],kids,notes:F.notes.filter(x=>ids.has(x.kid)),m:pm(F.m),n:pm(F.n)}}
+function fullData(){if(!FULL)return S;const gid=ui.role,F=FULL;S.kids.forEach(k=>k.gid=gid);
+  const old=new Set(F.kids.filter(k=>k.gid===gid).map(k=>k.id)),ids=new Set(S.kids.map(k=>k.id)),mine=k=>old.has(k)||ids.has(k);
+  F.groups=F.groups.map(g=>g.id===gid?(S.groups[0]||g):g);
+  F.kids=F.kids.filter(k=>k.gid!==gid&&!ids.has(k.id)).concat(S.kids);
+  F.notes=F.notes.filter(x=>!mine(x.kid)).concat(S.notes);
+  for(const f of ['m','n']){const o=F[f]??={};for(const q in o)for(const k in o[q])if(mine(k))delete o[q][k];for(const q in S[f]||{}){o[q]??={};Object.assign(o[q],S[f][q])}}
+  F.imps=S.imps;F.org=S.org;return F}
+async function hsh(c){const s=(S.auth?.salt||'')+'|'+String(c).trim();
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return 'f'+h.toString(16)}}
+function doLogout(){if(FULL){S=fullData();FULL=null}ui.role=null;ui.picked=false;ui.nopen=false;ui.nd=null;pendRst=null;keepUi();if(location.hash!=='#bulag')location.hash='bulag';render();scrollTo(0,0)}
+if(!locked())ui.role=null;
+else if(isT()){if(S.groups.some(g=>g.id===ui.role)){FULL=S;S=proj(FULL,ui.role);ui.g=ui.role;ui.picked=true}else ui.role=null}
 try{const ac=localStorage.getItem('ajiglalt-acc');if(ac)document.documentElement.dataset.acc=ac}catch(e){}
 let assets=null,undo=null,art=null,dl=null,timer=0,stTxt='',arm=null;
 
 function keepUi(){ui.sy=scrollY;try{sessionStorage.setItem('ajiglalt-ui3',JSON.stringify(ui))}catch(e){}}
-function build(){return '<!DOCTYPE html>\n'+T0.replace(/<html[^>]*>/,'<html lang="mn">').replace(/(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+JSON.stringify(S).replace(/</g,'\\u003c')+b)}
+function build(){return '<!DOCTYPE html>\n'+T0.replace(/<html[^>]*>/,'<html lang="mn">').replace(/(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+JSON.stringify(fullData()).replace(/</g,'\\u003c')+b)}
 function setSt(t){stTxt=t;const e=$('#st');if(e)e.textContent=t}
 function save(){
-  try{localStorage.setItem('ajiglalt-v2',JSON.stringify(S))}catch(e){}
+  try{localStorage.setItem('ajiglalt-v2',JSON.stringify(fullData()))}catch(e){}
   keepUi();
   if(art){clearTimeout(timer);setSt('Хадгалахыг хүлээж байна…');timer=setTimeout(async()=>{keepUi();try{await art.publish(build());setSt('Хадгалсан')}catch(e){setSt(e&&e.code==='conflict'?'Өөр засвар түрүүлж хадгалагдлаа':'Зөвхөн үзэх эрхтэй тул хадгалагдсангүй')}},4000)}
   else setSt('Энэ хөтөч дээр хадгалсан');
@@ -589,11 +614,26 @@ function moveImp(tg){
   const z=S.kids.filter(k=>k.gid===tg&&tr(k.ovog)==='сүрэндаваа'&&/^ц[эе]цэ?г/.test(tr(k.name))&&!S.notes.some(x=>x.kid===k.id));S.kids=S.kids.filter(k=>!z.includes(k));
   if(tg!=='ig3'&&!kidsOf('ig3').length)S.groups=S.groups.filter(g=>g.id!=='ig3');
   return mv}
+const pickOwn=v=>{if(!v||!isT())return v;const g=grp(ui.role),tr=x=>String(x||'').trim().toLowerCase(),src=v.groups.find(x=>tr(x.name)===tr(g.name))||(v.groups.length===1?v.groups[0]:null);if(!src)return null;
+  const ids=new Set(v.kids.filter(k=>k.gid===src.id).map(k=>k.id));return{...v,groups:[src],kids:v.kids.filter(k=>ids.has(k.id)),notes:(v.notes||[]).filter(x=>ids.has(x.kid))}};
+function vLogin(){const gs=S.groups.filter(g=>S.auth.g?.[g.id]);
+  return `<section class="sec"><div class="panel lgn"><div class="kh"><span class="ktile">${I_LOCK}</span><h2>Нэвтрэх</h2></div>
+   <p class="small mut" style="margin:0">Багш зөвхөн өөрийн бүлэгтээ нэвтэрнэ. Нэвтрэх кодыг цэцэрлэгийн эрхлэгчээс авна.</p>
+   <label>Бүлэг<select id="lrole">${gs.map(g=>`<option value="${esc(g.id)}"${g.id===ui.lastRole?' selected':''}>${esc(g.name)}${g.teacher?' — '+esc(g.teacher):''}</option>`).join('')}<option value="admin"${ui.lastRole==='admin'||!gs.length?' selected':''}>Эрхлэгч (бүх бүлэг)</option></select></label>
+   <label>Нэвтрэх код<input type="password" id="lpw" autocomplete="current-password"></label>
+   <button data-act="login">Нэвтрэх</button></div></section>`}
+function authPanel(){
+  if(!locked())return `<section class="sec"><div class="panel"><h3>Нэвтрэх эрх (лиценз)</h3><p class="small mut">Асаавал систем нээхэд код асууна. <b>Эрхлэгч</b> бүх бүлгийг харж, бүлэг бүрт багшийн код өгнө. <b>Багш</b> өөрийн кодоор нэвтэрч зөвхөн өөрийн бүлгийн хүүхэд, тэмдэглэлийг харна.</p>
+    <div class="grow"><label>Эрхлэгчийн код<input type="password" id="ap1" autocomplete="new-password" placeholder="4-өөс дээш тэмдэгт"></label><label>Кодоо давтах<input type="password" id="ap2" autocomplete="new-password"></label><button data-act="authon">Нэвтрэх эрх асаах</button></div></div></section>`;
+  return `<section class="sec"><div class="panel"><div class="sech" style="margin:0"><h3>Нэвтрэх эрх: багшийн код</h3><button class="pill" data-act="logout">Системээс гарах</button></div>
+   <p class="small mut">Бүлэг бүрт код тохируулаад тухайн багшид өгнө. Код тохируулаагүй бүлэгт багш нэвтэрч чадахгүй.</p>
+   <div class="arows">${S.groups.map(g=>`<div class="arow"><b>${esc(g.name)}<span class="small mut">${g.teacher?' · '+esc(g.teacher):''}</span></b><span class="small ${S.auth.g?.[g.id]?'up':'mut'}">${S.auth.g?.[g.id]?'✓ Код тохируулсан':'Код алга'}</span><input type="password" data-gpw="${esc(g.id)}" autocomplete="new-password" placeholder="${S.auth.g?.[g.id]?'Шинэ код':'Код'}" aria-label="${esc(g.name)} бүлгийн багшийн код"><button class="pill pri" data-act="setgc" data-id="${esc(g.id)}">Хадгалах</button>${S.auth.g?.[g.id]?`<button class="pill" data-act="delgc" data-id="${esc(g.id)}">Хасах</button>`:''}</div>`).join('')}</div>
+   <details style="margin-top:14px"><summary><b>Эрхлэгчийн код солих, эрх унтраах</b></summary><div class="grow" style="margin-top:10px"><label>Эрхлэгчийн шинэ код<input type="password" id="ap1" autocomplete="new-password"></label><label>Давтах<input type="password" id="ap2" autocomplete="new-password"></label><button data-act="authchg">Код солих</button><button class="warn" data-act="authoff">Нэвтрэх эрхийг унтраах</button></div></details></div></section>`}
 const impHidden=()=>{if(!IMP||(S.imps||[]).includes(IMP.imp))return true;try{return localStorage.getItem('ajiglalt-impx')===IMP.imp}catch(e){return false}};
 const impBanner=()=>impHidden()?'':`<div class="panel ibn"><span class="ktile">${I_MAG}</span><div><b>Таны Word файлуудаас бэлтгэсэн тэмдэглэл</b><br><span class="small mut">${IMP.kids.length} хүүхэд · ${IMP.notes.length} ажиглалт, ярилцлага (зурагтай, ${[...new Set(IMP.notes.map(x=>+x.date.slice(5,7)))].sort((a,b)=>a-b).join(', ')}-р сар). Сонгосон бүлэгт нэмнэ. Нэр нь таарсан хүүхдэд тэмдэглэлийг нь нэмж, давхардуулахгүй. ${(S.imps||[]).some(x=>x.startsWith('ahlah'))?'Өмнө өөр бүлэгт орсон хүүхдүүдийг ч энэ бүлэг рүү шилжүүлнэ.':'Юу ч устахгүй.'}</span></div><span class="sp"></span>${S.sample?'':`<label class="small" style="display:flex;align-items:center;gap:8px;font-weight:800">Аль бүлэгт:<select id="impg">${S.groups.map(g=>`<option value="${esc(g.id)}"${g.id===(ui.picked&&grp(ui.g)&&ui.g!=='ig3'?ui.g:S.groups.slice().sort((a,b)=>kidsOf(b.id).filter(k=>!/^(ik|jk)\d\d$/.test(k.id)).length-kidsOf(a.id).filter(k=>!/^(ik|jk)\d\d$/.test(k.id)).length)[0]?.id)?' selected':''}>${esc(g.name)} (${kidsOf(g.id).length} хүүхэд)</option>`).join('')}</select></label>`}<button data-act="impadd">Дэвтэрт нэмэх</button><button class="pill" data-act="impx">Хаах</button></div>`;
 const rstDlg=()=>{const v=pendRst;return `<div class="mdl" data-act="rstx-bg"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rstt"><div class="dh"><h3 id="rstt">Нөөц файлыг хэрхэн оруулах вэ?</h3></div><div class="db">
   <p style="margin:0">Файлд <b>${v.kids.length}</b> хүүхэд, <b>${(v.notes||[]).length}</b> тэмдэглэл байна. Одоо дэвтэрт <b>${S.kids.length}</b> хүүхэд, <b>${S.notes.length}</b> тэмдэглэл байна.</p>
-  <div class="rch"><button data-act="rstm">Одоогийнх дээр нэмэх<span>Одоогийн бүх өгөгдөл хэвээр үлдэнэ. Шинэ хүүхэд, тэмдэглэл нэмэгдэж, давхардсаныг алгасна.</span></button><button class="ghost" data-act="rstr">Бүгдийг солих<span>Одоогийн өгөгдлийг энэ файлаар бүрэн сольно.</span></button></div>
+  <div class="rch"><button data-act="rstm">Одоогийнх дээр нэмэх<span>Одоогийн бүх өгөгдөл хэвээр үлдэнэ. Шинэ хүүхэд, тэмдэглэл нэмэгдэж, давхардсаныг алгасна.</span></button>${isT()?'':`<button class="ghost" data-act="rstr">Бүгдийг солих<span>Одоогийн өгөгдлийг энэ файлаар бүрэн сольно.</span></button>`}</div>
   <div><button class="pill" data-act="rstx">Болих</button></div></div></div></div>`};
 const crit=k=>CR[grp(k.gid)?.lvl]||[];
 const marks=(p,kid)=>S.m[p]?.[kid]||{};
@@ -741,6 +781,7 @@ function vNotesProgress(){
    <section class="sec"><h3>Хүүхэд бүрийн ахиц</h3><div class="scroll"><table><thead><tr><th>Хүүхэд</th><th class="n">Тэмдэглэл</th><th class="n">Ажигласан үр дүн</th><th class="n">Хүрсэн</th><th class="n">Ахисан / давтан</th></tr></thead><tbody>${ks.map(kidRow).join('')}</tbody></table></div></section>`;
 }
 
+const I_LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.7" fill="currentColor"/></svg>';
 const I_EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="currentColor" opacity=".15"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>',I_TALK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#c9b6f2" stroke="#8a6fd6" stroke-width="1.6" stroke-linejoin="round"/></svg>',I_MAG='<svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="27" r="15" fill="#bfe3ff" stroke="#2f6fb8" stroke-width="5"/><path d="M38 38l14 14" stroke="#2f6fb8" stroke-width="7" stroke-linecap="round"/><circle cx="22" cy="22" r="4" fill="#fff"/></svg>';
 function vTemdeglel(){
   if(ui.sub3==='a'&&grp(ui.g))return vNotesProgress();
@@ -857,7 +898,7 @@ function vBulag(){
      <p class="small mut" style="margin:0">Түвшин нь “Суралцагчийн хөгжлийн үнэлгээний шалгуур” болон хөтөлбөрийн суралцахуйн үр дүнгийн аль түвшнийг хэрэглэхийг заана.</p></div></section>`:''}
    <section class="sec"><div class="panel"><div class="add"><input id="newg" placeholder="Шинэ бүлгийн нэр" aria-label="Шинэ бүлгийн нэр"><button data-act="addg">Бүлэг нэмэх</button></div>
     <details style="margin-top:16px"><summary><b>Нөөц хуулах, сэргээх</b></summary><p class="small mut">Өгөгдлөө өөр төхөөрөмж рүү шилжүүлэх эсвэл хадгалахад хэрэглэнэ.</p><button class="ghost" data-act="json">JSON нөөц хуулах</button><textarea id="imp" aria-label="JSON" style="margin-top:10px" placeholder="Нөөц JSON-оо энд буулгана"></textarea><button data-act="imp" style="margin-top:8px">Сэргээх</button></details>
-    <p style="margin-bottom:0;margin-top:16px"><button class="warn" data-act="wipe">${S.sample?'Жишээ өгөгдлийг арилгаж эхнээс эхлэх':'Бүх өгөгдлийг устгах'}</button></p></div></section>`;
+    <p style="margin-bottom:0;margin-top:16px"><button class="warn" data-act="wipe">${S.sample?'Жишээ өгөгдлийг арилгаж эхнээс эхлэх':'Бүх өгөгдлийг устгах'}</button></p></div></section>`+authPanel();
 }
 
 function vBurtgel(){
@@ -942,6 +983,9 @@ async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)
 
 function render(){
   const T=['bulag','burtgel','unelgee','temdeglel','ur-dun','ahits','huuhed','hevleh'];let tab=T.includes(location.hash.slice(1))?location.hash.slice(1):'bulag';
+  document.body.classList.toggle('lgnb',locked()&&!ui.role);
+  if(locked()&&!ui.role){$('#nav').hidden=true;document.body.classList.add('gate');$('#org').textContent=S.org||'';$('#gchip').innerHTML='';$('#tch').textContent='';$('#app').innerHTML=vLogin();return}
+  if(isT()){ui.g=ui.role;ui.picked=true;if(tab==='bulag')tab='burtgel'}
   if(!ui.picked||!grp(ui.g))tab='bulag';
   $('#nav').hidden=tab==='bulag';document.body.classList.toggle('gate',tab==='bulag');document.body.classList.toggle('mopen',tab==='temdeglel'&&!!ui.nopen&&ui.sub3!=='a');
   if(!grp(ui.g))ui.g=S.groups[0]?.id;
@@ -959,7 +1003,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest?.('#ndrop');if
 document.addEventListener('dragleave',e=>{e.target.closest?.('#ndrop')?.classList.remove('on')});
 document.addEventListener('drop',e=>{const d=e.target.closest?.('#ndrop');if(!d)return;e.preventDefault();addNotePhotos([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.kg'))return;const s=new Set(ui.kc||[]);d.open?s.delete(d.dataset.k):s.add(d.dataset.k);ui.kc=[...s];keepUi()},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pendRst){pendRst=null;rerender();return}if(e.key==='Escape'&&ui.nopen){ui.nopen=false;ui.nd=null;keepUi();rerender()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='lpw'||e.target.dataset?.gpw)){e.preventDefault();(e.target.id==='lpw'?$('[data-act=login]'):e.target.parentElement.querySelector('[data-act=setgc]'))?.click();return}if(e.key==='Escape'&&pendRst){pendRst=null;rerender();return}if(e.key==='Escape'&&ui.nopen){ui.nopen=false;ui.nd=null;keepUi();rerender()}});
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
@@ -967,14 +1011,25 @@ document.addEventListener('click',e=>{
   const confirm2=key=>{if(arm===key)return true;arm=key;b.textContent='Дахин дарж батална уу';setTimeout(()=>{if(arm===key){arm=null;rerender()}},3500);return false};
   if(a==='selg'){ui.g=id;ui.ek=ui.nk=null;ui.nd=null;keepUi();rerender();return}
   if(a==='pickg'){ui.g=id;ui.picked=true;ui.ek=ui.nk=null;ui.nd=null;keepUi();if(location.hash==='#burtgel')render();else location.hash='burtgel';scrollTo(0,0);return}
-  if(a==='chg'){ui.picked=false;keepUi();if(location.hash==='#bulag')render();else location.hash='bulag';scrollTo(0,0);return}
+  if(a==='logout'){doLogout();toast('Системээс гарлаа');return}
+  if(a==='login'){const r=$('#lrole').value,pw=$('#lpw').value;if(!pw){$('#lpw').focus();return}hsh(pw).then(h=>{const ok=r==='admin'?h===S.auth.admin:!!S.auth.g?.[r]&&h===S.auth.g[r];
+      if(!ok){toast('Код буруу байна');$('#lpw').value='';$('#lpw').focus();return}
+      ui.role=r;ui.lastRole=r;if(r!=='admin'){FULL=S;S=proj(FULL,r);ui.g=r;ui.picked=true;keepUi();if(location.hash!=='#burtgel')location.hash='burtgel'}else{ui.picked=false;keepUi();if(location.hash!=='#bulag')location.hash='bulag'}
+      render();scrollTo(0,0);toast(r==='admin'?'Эрхлэгчээр нэвтэрлээ':(grp(r)?.name||'')+' бүлэгт нэвтэрлээ')});return}
+  if(a==='authon'||a==='authchg'){const p1=$('#ap1').value.trim(),p2=$('#ap2').value.trim();if(p1.length<4){toast('Код дор хаяж 4 тэмдэгттэй байна');$('#ap1').focus();return}if(p1!==p2){toast('Хоёр код таарахгүй байна');$('#ap2').focus();return}
+    if(a==='authon')S.auth={salt:uid()+uid(),g:{}};hsh(p1).then(h=>{S.auth.admin=h;ui.role='admin';ui.lastRole='admin';save();keepUi();rerender();toast(a==='authon'?'Нэвтрэх эрх асаалаа. Одоо бүлэг бүрт багшийн код тохируулна уу.':'Эрхлэгчийн код солигдлоо')});return}
+  if(a==='authoff'){if(!confirm2('authoff'))return;S.auth=null;ui.role=null;arm=null;save();keepUi();rerender();toast('Нэвтрэх эрх унтарлаа');return}
+  if(a==='setgc'){const i=document.querySelector(`[data-gpw="${CSS.escape(id)}"]`),p=i.value.trim();if(p.length<4){toast('Код дор хаяж 4 тэмдэгттэй байна');i.focus();return}
+    hsh(p).then(h=>{if(h===S.auth.admin){toast('Эрхлэгчийн кодоос өөр код сонгоно уу');return}S.auth.g??={};S.auth.g[id]=h;save();rerender();toast((grp(id)?.name||'')+': код хадгалагдлаа. Багшид энэ кодыг өгнө үү.')});return}
+  if(a==='delgc'){if(!confirm2('gc'+id))return;delete S.auth.g[id];arm=null;save();rerender();toast('Код хасагдлаа');return}
+  if(a==='chg'){if(isT()){doLogout();toast('Системээс гарлаа');return}ui.picked=false;keepUi();if(location.hash==='#bulag')render();else location.hash='bulag';scrollTo(0,0);return}
   if(a==='av'){ui.av=b.dataset.v;keepUi();rerender();return}
   if(a==='ak'){ui.ak=id;keepUi();rerender();scrollTo({top:0,behavior:'smooth'});return}
   if(a==='rstx'||(a==='rstx-bg'&&e.target===b)){pendRst=null;rerender();return}
-  if(a==='rstm'){const v=pendRst;pendRst=null;snap();const r=mergeS(v);save();rerender();toast(`Нэмэгдлээ: ${r.nk} хүүхэд, ${r.nn} тэмдэглэл`,true);return}
-  if(a==='rstr'){const v=pendRst;pendRst=null;snap();S=v;S.v=2;delete S.sample;ui.g=S.groups[0]?.id;save();rerender();toast('Нөөцөөс сэргээлээ',true);return}
+  if(a==='rstm'){const v=pickOwn(pendRst);pendRst=null;if(!v){rerender();toast('Энэ файлд таны бүлэг алга байна');return}snap();const r=mergeS(v,isT()?ui.role:undefined);save();rerender();toast(`Нэмэгдлээ: ${r.nk} хүүхэд, ${r.nn} тэмдэглэл`,true);return}
+  if(a==='rstr'){if(isT())return;const v=pendRst;pendRst=null;snap();v.auth=S.auth||v.auth||null;S=v;S.v=2;delete S.sample;ui.g=S.groups[0]?.id;save();rerender();toast('Нөөцөөс сэргээлээ',true);return}
   if(a==='impx'){try{localStorage.setItem('ajiglalt-impx',IMP.imp)}catch(err){}rerender();toast('Нуулаа. Дахин харуулахыг хүсвэл хөтчийн хадгалсан өгөгдлийг цэвэрлэнэ.');return}
-  if(a==='impadd'){snap();const tg=S.sample?null:($('#impg')?.value||null);if(S.sample)S=freshS();const rm=upgradeImp();if(tg)moveImp(tg);const r=mergeS(IMP,tg);(S.imps??=[]).push(IMP.imp);ui.g=r.g;ui.picked=true;ui.nf='all';ui.nft='all';ui.nv='k';ui.sub3='w';save();keepUi();if(location.hash!=='#temdeglel')location.hash='temdeglel';rerender();scrollTo(0,0);toast(`Нэмэгдлээ: ${r.nk} хүүхэд, ${r.nn} тэмдэглэл${rm?` (өмнө зургаас оруулсан ${rm}-ийг сольсон)`:''}`,true);return}
+  if(a==='impadd'){snap();const tg=S.sample?null:($('#impg')?.value||null);if(S.sample)S=Object.assign(freshS(),{auth:S.auth||null});const rm=upgradeImp();if(tg)moveImp(tg);const r=mergeS(IMP,tg);(S.imps??=[]).push(IMP.imp);ui.g=r.g;ui.picked=true;ui.nf='all';ui.nft='all';ui.nv='k';ui.sub3='w';save();keepUi();if(location.hash!=='#temdeglel')location.hash='temdeglel';rerender();scrollTo(0,0);toast(`Нэмэгдлээ: ${r.nk} хүүхэд, ${r.nn} тэмдэглэл${rm?` (өмнө зургаас оруулсан ${rm}-ийг сольсон)`:''}`,true);return}
   if(a==='nv'){ui.nv=b.dataset.v;keepUi();rerender();return}
   if(a==='kgall'){const ks=kidsOf(ui.g);ui.kc=b.dataset.v==='1'?[]:ks.map(k=>k.id);keepUi();rerender();return}
   if(a==='nopenk'){e.preventDefault();const g=grp(ui.g);ui.nd=newNd(g.lvl,{type:'o'});ui.nk=id;ui.nopen=true;keepUi();rerender();setTimeout(()=>$('#ndate')?.focus(),30);return}
@@ -1001,12 +1056,12 @@ document.addEventListener('click',e=>{
   if(a==='edk'){ui.edk=ui.edk===id?null:id;keepUi();rerender();return}
   if(a==='addf'){ui.addk=!ui.addk;keepUi();rerender();if(ui.addk)$('#aov')?.focus();return}
   if(a==='acc'){const L=['','purple','rose','blue'],cur=document.documentElement.dataset.acc||'',nx=L[(L.indexOf(cur)+1)%L.length];if(nx)document.documentElement.dataset.acc=nx;else delete document.documentElement.dataset.acc;try{localStorage.setItem('ajiglalt-acc',nx)}catch(e){}return}
-  if(a==='bak'){saveFile('ajiglalt-noots-'+today()+'.json',JSON.stringify(S),'application/json');return}
+  if(a==='bak'){saveFile('ajiglalt-noots-'+(isT()?(grp(ui.role)?.name||'')+'-':'')+today()+'.json',JSON.stringify(isT()?{...S,auth:undefined}:S),'application/json');return}
   if(a==='rst'){$('#rfile').click();return}
   if(a==='addk'){const n=$('#anm').value.trim();if(!n){toast('Нэрээ оруулна уу');$('#anm').focus();return}S.kids.push({id:'k'+uid(),ovog:$('#aov').value.trim(),name:n,sex:$('#asx').value,born:$('#abd').value,gid:ui.g});save();rerender();$('#aov')?.focus();toast(n+' бүртгэгдлээ');return}
   if(a==='delk'){if(!confirm2('k'+id))return;if(location.hash==='#huuhed')location.hash='burtgel';snap();S.kids=S.kids.filter(k=>k.id!==id);for(const p in S.m)delete S.m[p][id];S.notes=S.notes.filter(x=>x.kid!==id);arm=null;save();rerender();toast('Хүүхэд болон түүний үнэлгээг устгалаа',true);return}
   if(a==='delg'){if(!confirm2('g'+id))return;snap();S.kids.filter(k=>k.gid===id).forEach(k=>{for(const p in S.m)delete S.m[p][k.id]});S.notes=S.notes.filter(x=>grp(S.kids.find(k=>k.id===x.kid)?.gid)?.id!==id);S.kids=S.kids.filter(k=>k.gid!==id);S.groups=S.groups.filter(g=>g.id!==id);arm=null;save();rerender();toast('Бүлгийг устгалаа',true);return}
-  if(a==='wipe'){if(!confirm2('wipe'))return;snap();S={groups:[['Бага бүлэг',1,'2–3 нас'],['Дунд бүлэг',2,'3–4 нас'],['Ахлах бүлэг',3,'4–5 нас'],['Бэлтгэл бүлэг',4,'5–6 нас']].map(([name,lvl,age])=>({id:'g'+uid(),name,lvl,age,teacher:''})),kids:[],m:{},n:{},notes:[],v:2};ui.g=S.groups[0].id;ui.nd=null;ui.picked=false;arm=null;save();location.hash='bulag';rerender();toast('Цэвэрлэлээ. Одоо хүүхдүүдээ бүртгэнэ үү.',true);return}
+  if(a==='wipe'){if(!confirm2('wipe'))return;snap();S={groups:[['Бага бүлэг',1,'2–3 нас'],['Дунд бүлэг',2,'3–4 нас'],['Ахлах бүлэг',3,'4–5 нас'],['Бэлтгэл бүлэг',4,'5–6 нас']].map(([name,lvl,age])=>({id:'g'+uid(),name,lvl,age,teacher:''})),kids:[],m:{},n:{},notes:[],v:2,auth:S.auth||null};if(S.auth)S.auth.g={};ui.g=S.groups[0].id;ui.nd=null;ui.picked=false;arm=null;save();location.hash='bulag';rerender();toast('Цэвэрлэлээ. Одоо хүүхдүүдээ бүртгэнэ үү.',true);return}
   if(a==='ntype'){ui.nd.type=b.dataset.v;ui.nd.ctx=[CTX[ui.nd.type][0]];if(ui.nd.type==='i'&&!ui.nd.q)ui.nd.q=(QB[ui.nd.sub]||[''])[0];reNd();keepUi();rerender();return}
   if(a==='nsub'){const os=LO.o[grp(ui.g).lvl]||[],f=os.find(x=>x[1]===b.dataset.v);if(f){ui.nd.sub=f[1];ui.nd.code=f[0];reNd(true);keepUi();rerender()}return}
   if(a==='nr'){const v=+b.dataset.v;ui.nd.r=ui.nd.r===v?0:v;const q=ui.nd.q;reNd(true);ui.nd.q=q||ui.nd.q;if(!ui.nd.dirty)ui.nd.text=compose(ui.nd);keepUi();rerender();return}
@@ -1033,13 +1088,13 @@ document.addEventListener('click',e=>{
     [...S.notes].sort((x,y)=>x.date<y.date?-1:1).forEach(x=>{const k=S.kids.find(y=>y.id===x.kid),o=loFind(x.code);rows.push([x.date,PN[x.p],grp(k?.gid)?.name||'',kfull(k),x.type==='i'?'Ярилцлага':'Ажиглалт',x.code,o?o[4]:'',RN[x.r]||'',x.q,x.a,x.text])});
     copy('\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'Тэмдэглэлийн CSV хуулагдлаа');return}
   if(a==='csv'){copy(csv(),'CSV хуулагдлаа — Excel-д буулгаж болно');return}
-  if(a==='json'){copy(JSON.stringify(S),'JSON нөөц хуулагдлаа');return}
+  if(a==='json'){copy(JSON.stringify(isT()?{...S,auth:undefined}:S),'JSON нөөц хуулагдлаа');return}
   if(a==='report'){copy(report(S.kids.find(k=>k.id===ui.kid)),'Тайлан хуулагдлаа');return}
   if(a==='csvdl'){const name='garaany-unelgee-'+today()+'.csv';
     if(dl){dl.save({filename:name,data:csv()}).catch(()=>toast('Татаж чадсангүй — “CSV хуулах”-ыг ашиглана уу'));return}
     if(!window.claude){const u=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
     toast('Энд татах боломжгүй — “CSV хуулах”-ыг ашиглана уу');return}
-  if(a==='imp'){try{const v=JSON.parse($('#imp').value);if(!Array.isArray(v.groups)||!Array.isArray(v.kids)||typeof v.m!=='object')throw 0;snap();S=v;S.v=2;S.n??={};S.notes??=[];delete S.sample;save();rerender();toast('Нөөцөөс сэргээлээ',true)}catch(err){toast('JSON буруу байна')}return}
+  if(a==='imp'){try{const v=JSON.parse($('#imp').value);if(!Array.isArray(v.groups)||!Array.isArray(v.kids)||typeof v.m!=='object')throw 0;snap();v.auth=S.auth||v.auth||null;S=v;S.v=2;S.n??={};S.notes??=[];delete S.sample;save();rerender();toast('Нөөцөөс сэргээлээ',true)}catch(err){toast('JSON буруу байна')}return}
 });
 document.addEventListener('input',e=>{
   const t=e.target,nd=ui.nd;if(!nd)return;
@@ -1067,7 +1122,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.sec){(ui.sec??={})[t.dataset.sec]=t.checked;keepUi();rerender()}
   else if(t.id==='orgi'){S.org=t.value.trim();save();header()}
   else if(t.id==='rfile'){const f=t.files[0];if(!f)return;f.text().then(s=>{const v=JSON.parse(s);if(!Array.isArray(v.groups)||!Array.isArray(v.kids)||typeof v.m!=='object')throw 0;v.n??={};v.notes??=[];
-    if(S.sample){snap();S=v;S.v=2;delete S.sample;save();rerender();toast('Нөөцөөс сэргээлээ',true)}else{pendRst=v;rerender();setTimeout(()=>$('[data-act=rstm]')?.focus(),30)}}).catch(()=>toast('Нөөц файл буруу байна'));t.value=''}
+    if(S.sample){snap();v.auth=S.auth||v.auth||null;S=v;S.v=2;delete S.sample;save();rerender();toast('Нөөцөөс сэргээлээ',true)}else{pendRst=v;rerender();setTimeout(()=>$('[data-act=rstm]')?.focus(),30)}}).catch(()=>toast('Нөөц файл буруу байна'));t.value=''}
   else if(t.dataset.kph){const k=S.kids.find(x=>x.id===t.dataset.kph),f=t.files[0];if(!k||!f)return;toast('Зураг боловсруулж байна…');
     (async()=>{try{const c=await shrink(f,assets?480:240);let src;if(assets){const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const res=await assets.upload(bl);src=res.url||('/_blob/'+res.id)}else src=c.toDataURL('image/jpeg',.7);
       k.photo=src;save();rerender();toast(kn(k)+': зураг нэмэгдлээ')}catch(err){toast('Зургийг оруулж чадсангүй')}})()}
