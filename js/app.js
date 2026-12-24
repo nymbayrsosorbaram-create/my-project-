@@ -812,6 +812,8 @@
         </div>
       </div>
 
+${healthCards(kid)}
+
       <div class="card">
         <h2>Ажиглалт, ярилцлагын тэмдэглэл</h2>
         <div class="note-form">
@@ -855,6 +857,139 @@
     if (draft) $("kNoteText").value = draft;
     if (draftDate) $("kNoteDate").value = draftDate;
     if (draftType) $("kNoteType").value = draftType;
+  }
+
+
+  /* ---------- Эрүүл мэнд, гэр бүл, миний ажил, миний найз ---------- */
+  const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) && n > 0 ? n : null; };
+  const vaxDone = (kid, id) => { const v = (kid.vaccines || {})[id]; return v && (v.done || v.date) ? v : null; };
+  const allVaccines = kid => VACCINES.concat((kid.vaxCustom || []).map(v => ({ ...v, custom: true })));
+  const familyCount = kid => (kid.family || []).length ? (kid.family || []).length + 1 : 0;
+  function photoGrid(list, kind, ph) {
+    return `<div class="kphotos">${(list || []).map(x => `
+      <figure class="kphoto">
+        <img src="${x.src}" alt="">
+        <input data-pcap="${kind}" data-id="${x.id}" value="${esc(x.caption || "")}" placeholder="${ph}">
+        <div class="row gap small"><input type="date" data-pdate="${kind}" data-id="${x.id}" value="${esc(x.date || "")}">
+        <button class="icon-btn" data-pdel="${kind}" data-id="${x.id}" title="Устгах">✕</button></div>
+      </figure>`).join("") || `<p class="muted small">Зураг алга.</p>`}</div>`;
+  }
+  function healthCards(kid) {
+    const growth = (kid.growth || []).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    const groups = [];
+    allVaccines(kid).forEach(v => { let g = groups.find(x => x.age === v.age); if (!g) groups.push(g = { age: v.age, list: [] }); g.list.push(v); });
+    const all = allVaccines(kid), done = all.filter(v => vaxDone(kid, v.id)).length;
+    return `
+      <div class="grid2">
+        <div class="card">
+          <h2>📏 Өндөр, жин <small>бие бялдрын өсөлт</small></h2>
+          <div class="row wrap gap health-form">
+            <input id="kgDate" type="date" value="${today()}">
+            <input id="kgH" type="number" step="0.1" min="30" max="200" placeholder="Өндөр, см">
+            <input id="kgW" type="number" step="0.1" min="2" max="80" placeholder="Жин, кг">
+            <button class="btn" data-k="growth">➕ Нэмэх</button>
+          </div>
+          ${growth.length ? `<table class="op-table h-table"><tr><th>Огноо</th><th>Нас</th><th>Өндөр</th><th>Жин</th><th></th></tr>
+            ${growth.map((x, i) => { const pv = growth[i - 1];
+              const d = (a, b, u) => a != null && b != null ? ` <small class="muted">(${a - b >= 0 ? "+" : ""}${Math.round((a - b) * 10) / 10}${u})</small>` : "";
+              return `<tr><td>${esc(x.date)}</td><td>${esc(kid.birth ? ageText(kid.birth, x.date) : "")}</td>
+              <td>${x.h != null ? x.h + " см" : "—"}${pv ? d(x.h, pv.h, "") : ""}</td><td>${x.w != null ? x.w + " кг" : "—"}${pv ? d(x.w, pv.w, "") : ""}</td>
+              <td><button class="icon-btn" data-gdel="${x.id}" title="Устгах">✕</button></td></tr>`; }).join("")}</table>`
+            : `<p class="muted small">Хэмжилт алга. Улиралд 1 удаа хэмжиж оруулахад өсөлт харагдана.</p>`}
+
+          <h2 style="margin-top:18px">👨‍👩‍👧 Ам бүл ${familyCount(kid) ? `<small>${familyCount(kid)} хүн (хүүхдийг оруулаад)</small>` : ""}</h2>
+          <div class="row wrap gap health-form">
+            <select id="kfRel">${FAMILY_RELATIONS.map(r => `<option>${r}</option>`).join("")}</select>
+            <input id="kfName" placeholder="Нэр">
+            <input id="kfJob" placeholder="Ажил, тэмдэглэл">
+            <button class="btn" data-k="family">➕ Нэмэх</button>
+          </div>
+          ${(kid.family || []).length ? `<table class="op-table h-table"><tr><th>Хамаарал</th><th>Нэр</th><th>Ажил, тэмдэглэл</th><th></th></tr>
+            ${kid.family.map(f => `<tr><td>${esc(f.rel)}</td><td>${esc(f.name)}</td><td>${esc(f.job)}</td><td><button class="icon-btn" data-fdel="${f.id}" title="Устгах">✕</button></td></tr>`).join("")}</table>`
+            : `<p class="muted small">Гэр бүлийн гишүүдээ нэмнэ үү.</p>`}
+        </div>
+
+        <div class="card">
+          <h2>💉 Дархлаажуулалт <small>үндэсний товлол · ${done}/${all.length} хийгдсэн</small></h2>
+          <div class="vax">
+            ${groups.map(g => `<div class="vax-age">${esc(g.age)}</div>` + g.list.map(v => { const st = vaxDone(kid, v.id);
+              return `<div class="vax-row ${st ? "on" : ""}">
+                <label><input type="checkbox" data-vax="${v.id}" ${st ? "checked" : ""}> ${esc(v.name)}</label>
+                <input type="date" data-vaxdate="${v.id}" value="${esc((st && st.date) || "")}">
+                ${v.custom ? `<button class="icon-btn" data-vaxdel="${v.id}" title="Устгах">✕</button>` : ""}
+              </div>`; }).join("")).join("")}
+          </div>
+          <div class="row wrap gap health-form" style="margin-top:10px">
+            <input id="kvName" placeholder="Нэмэлт вакцин (ж: Томуугийн вакцин)">
+            <button class="btn" data-k="vax">➕ Нэмэх</button>
+          </div>
+          <p class="muted small">Товлолыг эрүүл мэндийн байгууллагын мөрдөж буй товлол, хүүхдийн эрүүл мэндийн дэвтэртэй тулгаж бөглөнө үү.</p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>🧹 Хүүхдийн ажил <small>гэр, цэцэрлэгт хийдэг ажил</small></h2>
+          <label class="btn">📷 Зураг оруулах<input type="file" accept="image/*" multiple data-pupload="chores" hidden></label>
+          ${photoGrid(kid.chores, "chores", "Юу хийж байна? (ж: Цэцэг усалж байна)")}
+        </div>
+        <div class="card">
+          <h2>🤝 Миний найз</h2>
+          <label class="btn">📷 Зураг оруулах<input type="file" accept="image/*" multiple data-pupload="friends" hidden></label>
+          ${photoGrid(kid.friends, "friends", "Найзын нэр, хамт юу хийх дуртай вэ?")}
+        </div>
+      </div>`;
+  }
+  async function kidHealthChange(kid, t) {
+    const d = t.dataset;
+    if (d.pupload) {
+      const list = kid[d.pupload] = kid[d.pupload] || [];
+      for (const f of [...t.files].filter(f => f.type.startsWith("image/"))) {
+        try { const im = await readImage(f); const r = resizeImage(await loadImg(im.src), 1000); list.push({ id: uid(), ...r, caption: "", date: today() }); }
+        catch { toast("Зургийг уншиж чадсангүй: " + f.name); }
+      }
+    } else if (d.pcap || d.pdate) {
+      const x = (kid[d.pcap || d.pdate] || []).find(x => x.id === d.id);
+      if (!x) return true;
+      if (d.pcap) x.caption = t.value.trim(); else x.date = t.value;
+      await saveChildren();
+      return true;
+    } else if (d.vax || d.vaxdate) {
+      kid.vaccines = kid.vaccines || {};
+      const id = d.vax || d.vaxdate, cur = kid.vaccines[id] || {};
+      if (d.vax) { if (t.checked) kid.vaccines[id] = { ...cur, done: true }; else delete kid.vaccines[id]; }
+      else kid.vaccines[id] = { ...cur, date: t.value, done: !!t.value || !!cur.done };
+    } else return false;
+    await saveChildren();
+    renderKidDetail();
+    return true;
+  }
+  const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  async function kidHealthClick(kid, e) {
+    const t = e.target.closest("[data-gdel],[data-fdel],[data-vaxdel],[data-pdel],[data-k=growth],[data-k=family],[data-k=vax]");
+    if (!t) return false;
+    const d = t.dataset;
+    if (d.k === "growth") {
+      const h = num($("kgH").value), w = num($("kgW").value);
+      if (!h && !w) { toast("Өндөр эсвэл жингээ оруулна уу."); $("kgH").focus(); return true; }
+      (kid.growth = kid.growth || []).push({ id: uid(), date: $("kgDate").value || today(), h, w });
+    } else if (d.k === "family") {
+      const name = $("kfName").value.trim(), job = $("kfJob").value.trim();
+      (kid.family = kid.family || []).push({ id: uid(), rel: $("kfRel").value, name, job });
+    } else if (d.k === "vax") {
+      const name = $("kvName").value.trim();
+      if (!name) { $("kvName").focus(); return true; }
+      (kid.vaxCustom = kid.vaxCustom || []).push({ id: "c" + uid(), age: "Нэмэлт вакцин", name });
+    } else {
+      if (!confirm("Устгах уу?")) return true;
+      if (d.gdel) kid.growth = kid.growth.filter(x => x.id !== d.gdel);
+      if (d.fdel) kid.family = kid.family.filter(x => x.id !== d.fdel);
+      if (d.vaxdel) { kid.vaxCustom = kid.vaxCustom.filter(x => x.id !== d.vaxdel); if (kid.vaccines) delete kid.vaccines[d.vaxdel]; }
+      if (d.pdel) kid[d.pdel] = kid[d.pdel].filter(x => x.id !== d.id);
+    }
+    await saveChildren();
+    renderKidDetail();
+    return true;
   }
 
   /* ---------- Суралцахуйн үр дүнгээр ажиглах ---------- */
@@ -1136,6 +1271,7 @@
       out.push(p(run("Онцлог, сонирхол, хэрэгцээ", { bold: true, size: 26 }), { spacing: { before: 240, after: 80 } }));
       kid.about.split("\n").forEach(l => out.push(p(run(l))));
     }
+    out.push(...kidHealthDocx(kid));
 
     if (recs.length) {
       out.push(p(run("Үнэлгээ, бүтээлийн жагсаалт", { bold: true, size: 26 }), { spacing: { before: 240, after: 80 } }));
@@ -1227,6 +1363,61 @@
     </div>`;
   }
 
+
+  function kidHealthDocx(kid) {
+    const { D, run, p, cell, table, row } = docxKit();
+    const out = [], H = t => out.push(p(run(t, { bold: true, size: 26 }), { spacing: { before: 240, after: 80 } }));
+    const hd = (t, w) => cell(t, { bold: true, shade: "E8EEF7", width: w });
+    const growth = (kid.growth || []).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    if (growth.length) {
+      H("Бие бялдрын өсөлт (өндөр, жин)");
+      const rows = [new D.TableRow({ tableHeader: true, children: [hd("Огноо", 25), hd("Нас", 25), hd("Өндөр, см", 25), hd("Жин, кг", 25)] })];
+      growth.forEach(x => rows.push(row([cell(x.date), cell(kid.birth ? ageText(kid.birth, x.date) : ""), cell(x.h ?? ""), cell(x.w ?? "")])));
+      out.push(table(rows));
+    }
+    if ((kid.family || []).length) {
+      H(`Ам бүл: ${familyCount(kid)} хүн`);
+      const rows = [new D.TableRow({ tableHeader: true, children: [hd("Хамаарал", 25), hd("Нэр", 35), hd("Ажил, тэмдэглэл", 40)] })];
+      kid.family.forEach(f => rows.push(row([cell(f.rel), cell(f.name), cell(f.job)])));
+      out.push(table(rows));
+    }
+    const vax = allVaccines(kid);
+    if (Object.keys(kid.vaccines || {}).length) {
+      H("Дархлаажуулалт (үндэсний товлол)");
+      const rows = [new D.TableRow({ tableHeader: true, children: [hd("Нас", 18), hd("Вакцин", 52), hd("Хийсэн огноо", 30)] })];
+      vax.forEach(v => { const st = vaxDone(kid, v.id); rows.push(row([cell(v.age), cell(v.name), cell(st ? (st.date || "Хийгдсэн") : "—")])); });
+      out.push(table(rows));
+    }
+    for (const [key, title] of [["chores", "Хүүхдийн ажил"], ["friends", "Миний найз"]]) {
+      const list = kid[key] || [];
+      if (!list.length) continue;
+      H(title);
+      for (let i = 0; i < list.length; i += 2) {
+        const pair = list.slice(i, i + 2);
+        const kids = [];
+        pair.forEach((im, j) => { if (j) kids.push(run("   ")); kids.push(new D.ImageRun({ data: b64ToBytes(im.src), transformation: fit(im.w, im.h, 290, 260) })); });
+        out.push(p(kids, { alignment: D.AlignmentType.CENTER, spacing: { before: 120 } }));
+        out.push(p(run(pair.map(x => [x.caption, x.date].filter(Boolean).join(" · ")).join("     |     "), { size: 20, italics: true }), { alignment: D.AlignmentType.CENTER, spacing: { after: 120 } }));
+      }
+    }
+    return out;
+  }
+  function kidHealthPrintHtml(kid) {
+    const growth = (kid.growth || []).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    let h = "";
+    if (growth.length) h += `<h2>Бие бялдрын өсөлт (өндөр, жин)</h2><table class="p-rate"><tr><th>Огноо</th><th>Нас</th><th>Өндөр, см</th><th>Жин, кг</th></tr>
+      ${growth.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(kid.birth ? ageText(kid.birth, x.date) : "")}</td><td>${x.h ?? ""}</td><td>${x.w ?? ""}</td></tr>`).join("")}</table>`;
+    if ((kid.family || []).length) h += `<h2>Ам бүл: ${familyCount(kid)} хүн</h2><table class="p-rate"><tr><th>Хамаарал</th><th>Нэр</th><th>Ажил, тэмдэглэл</th></tr>
+      ${kid.family.map(f => `<tr><td>${esc(f.rel)}</td><td>${esc(f.name)}</td><td>${esc(f.job)}</td></tr>`).join("")}</table>`;
+    if (Object.keys(kid.vaccines || {}).length) h += `<h2>Дархлаажуулалт (үндэсний товлол)</h2><table class="p-rate"><tr><th>Нас</th><th>Вакцин</th><th>Хийсэн огноо</th></tr>
+      ${allVaccines(kid).map(v => { const st = vaxDone(kid, v.id); return `<tr><td>${esc(v.age)}</td><td>${esc(v.name)}</td><td>${st ? esc(st.date || "Хийгдсэн") : "—"}</td></tr>`; }).join("")}</table>`;
+    for (const [key, title] of [["chores", "Хүүхдийн ажил"], ["friends", "Миний найз"]]) {
+      const list = kid[key] || [];
+      if (list.length) h += `<h2>${title}</h2><div class="p-photos">${list.map(x => `<figure><img src="${x.src}" alt=""><figcaption>${esc([x.caption, x.date].filter(Boolean).join(" · "))}</figcaption></figure>`).join("")}</div>`;
+    }
+    return h;
+  }
+
   function kidCoverPrintHtml(kid) {
     const g = groupById(kid.groupId);
     const recs = recordsOfKid(kid);
@@ -1240,6 +1431,7 @@
         <tr><th>Эцэг/эхийн нэр</th><td>${esc(kid.parent)}</td><th>Утас</th><td>${esc(kid.phone)}</td></tr>
       </table>
       ${kid.about ? `<h2>Онцлог, сонирхол, хэрэгцээ</h2><div class="p-text">${esc(kid.about).replace(/\n/g, "<br>")}</div>` : ""}
+      ${kidHealthPrintHtml(kid)}
       ${recs.length ? `<h2>Үнэлгээ, бүтээлийн жагсаалт</h2><table class="p-rate">
         <tr><th>№</th><th>Огноо</th><th>Нас</th><th>Сэдэв</th><th>Чиглэл</th><th>Үнэлгээ</th></tr>
         ${recs.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.date)}</td><td>${esc(r.age)}</td><td>${esc(r.topic)}</td><td>${esc(actLabel(r))}</td><td>${esc(resultLabel(r.result))}</td></tr>`).join("")}
@@ -1494,6 +1686,12 @@
         const ids = new Set((cur.notes || []).map(n => n.id));
         cur.notes = (cur.notes || []).concat((k.notes || []).filter(n => !ids.has(n.id)));
         for (const f of ["sex", "birth", "parent", "phone", "about"]) if (!cur[f] && k[f]) cur[f] = k[f];
+        for (const f of ["growth", "family", "chores", "friends", "vaxCustom"]) {
+          const have = new Set((cur[f] || []).map(x => x.id));
+          const add = (k[f] || []).filter(x => !have.has(x.id));
+          if (add.length) cur[f] = (cur[f] || []).concat(add);
+        }
+        if (k.vaccines) cur.vaccines = { ...k.vaccines, ...(cur.vaccines || {}) };
         // Бүлгийн файл оруулахад хүүхдийг тухайн бүлэг рүү шилжүүлнэ
         if (data.kind === "group" && k.groupId && cur.groupId !== k.groupId) {
           cur.groupId = k.groupId;
@@ -1664,7 +1862,9 @@
       renderKids();
       $("kBirth").focus();
     });
-    $("kidDetail").addEventListener("change", e => {
+    $("kidDetail").addEventListener("change", async e => {
+      const hk = kidById(state.kidId);
+      if (hk && await kidHealthChange(hk, e.target)) return;
       if (e.target.id === "kObsArea" || e.target.id === "kObsLv") {
         state.obs.area = $("kObsArea").value; state.obs.lv = $("kObsLv").value;
         renderKidDetail();
@@ -1683,6 +1883,7 @@
         renderKidDetail();
         return;
       }
+      if (await kidHealthClick(kid, e)) return;
       const dn = e.target.closest("[data-delnote]");
       if (dn) {
         if (!confirm("Тэмдэглэлийг устгах уу?")) return;
