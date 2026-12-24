@@ -938,6 +938,19 @@ ${healthCards(kid)}
           <label class="btn">📷 Зураг оруулах<input type="file" accept="image/*" multiple data-pupload="friends" hidden></label>
           ${photoGrid(kid.friends, "friends", "Найзын нэр, хамт юу хийх дуртай вэ?")}
         </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>🏆 Миний амжилт <small>өргөмжлөл, шагнал, уралдаан</small></h2>
+          <label class="btn">📷 Зураг оруулах<input type="file" accept="image/*" multiple data-pupload="achievements" hidden></label>
+          ${photoGrid(kid.achievements, "achievements", "Ямар амжилт? (ж: Зургийн уралдаанд 1-р байр)")}
+        </div>
+        <div class="card">
+          <h2>👨‍👩‍👧 Миний гэр бүл</h2>
+          <label class="btn">📷 Зураг оруулах<input type="file" accept="image/*" multiple data-pupload="familyPhotos" hidden></label>
+          ${photoGrid(kid.familyPhotos, "familyPhotos", "Зурган дээр хэн хэн байна? (ж: Аав, ээж, дүүтэйгээ)")}
+        </div>
       </div>`;
   }
   async function kidHealthChange(kid, t) {
@@ -1388,7 +1401,7 @@ ${healthCards(kid)}
       vax.forEach(v => { const st = vaxDone(kid, v.id); rows.push(row([cell(v.age), cell(v.name), cell(st ? (st.date || "Хийгдсэн") : "—")])); });
       out.push(table(rows));
     }
-    for (const [key, title] of [["chores", "Хүүхдийн ажил"], ["friends", "Миний найз"]]) {
+    for (const [key, title] of [["familyPhotos", "Миний гэр бүл"], ["chores", "Хүүхдийн ажил"], ["friends", "Миний найз"], ["achievements", "Миний амжилт"]]) {
       const list = kid[key] || [];
       if (!list.length) continue;
       H(title);
@@ -1411,7 +1424,7 @@ ${healthCards(kid)}
       ${kid.family.map(f => `<tr><td>${esc(f.rel)}</td><td>${esc(f.name)}</td><td>${esc(f.job)}</td></tr>`).join("")}</table>`;
     if (Object.keys(kid.vaccines || {}).length) h += `<h2>Дархлаажуулалт (үндэсний товлол)</h2><table class="p-rate"><tr><th>Нас</th><th>Вакцин</th><th>Хийсэн огноо</th></tr>
       ${allVaccines(kid).map(v => { const st = vaxDone(kid, v.id); return `<tr><td>${esc(v.age)}</td><td>${esc(v.name)}</td><td>${st ? esc(st.date || "Хийгдсэн") : "—"}</td></tr>`; }).join("")}</table>`;
-    for (const [key, title] of [["chores", "Хүүхдийн ажил"], ["friends", "Миний найз"]]) {
+    for (const [key, title] of [["familyPhotos", "Миний гэр бүл"], ["chores", "Хүүхдийн ажил"], ["friends", "Миний найз"], ["achievements", "Миний амжилт"]]) {
       const list = kid[key] || [];
       if (list.length) h += `<h2>${title}</h2><div class="p-photos">${list.map(x => `<figure><img src="${x.src}" alt=""><figcaption>${esc([x.caption, x.date].filter(Boolean).join(" · "))}</figcaption></figure>`).join("")}</div>`;
     }
@@ -1686,7 +1699,7 @@ ${healthCards(kid)}
         const ids = new Set((cur.notes || []).map(n => n.id));
         cur.notes = (cur.notes || []).concat((k.notes || []).filter(n => !ids.has(n.id)));
         for (const f of ["sex", "birth", "parent", "phone", "about"]) if (!cur[f] && k[f]) cur[f] = k[f];
-        for (const f of ["growth", "family", "chores", "friends", "vaxCustom"]) {
+        for (const f of ["growth", "family", "chores", "friends", "achievements", "familyPhotos", "vaxCustom"]) {
           const have = new Set((cur[f] || []).map(x => x.id));
           const add = (k[f] || []).filter(x => !have.has(x.id));
           if (add.length) cur[f] = (cur[f] || []).concat(add);
