@@ -835,6 +835,11 @@ ${healthCards(kid)}
       </div>
 
       <div class="card">
+        <h2>📈 Тэмдэглэлээр тодорхойлсон ахиц <small>2 ба түүнээс дээш ажиглалт, ярилцлагын тэмдэглэлээр</small></h2>
+        ${noteProgressCard(kid)}
+      </div>
+
+      <div class="card">
         <h2>Суралцахуйн үр дүнгийн ахиц <small>ажиглалт ба бүтээлийн үнэлгээгээр</small></h2>
         ${progressCard(kid)}
       </div>
@@ -1045,6 +1050,71 @@ ${healthCards(kid)}
   }
   const pctOf = levels => Math.round(levels.reduce((a, v) => a + (v === 3 ? 1 : v === 2 ? .5 : 0), 0) / levels.length * 1000) / 10;
   const bandOf = pct => RESULT_BANDS.findIndex(b => pct >= b.min);
+
+
+  /* ---------- Ажиглалт, ярилцлагын 2+ тэмдэглэлээр ахиц тодорхойлох ---------- */
+  function noteProgress(kid) {
+    const notes = (kid.notes || []).filter(n => (n.obs || []).length).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    const res = { notes, count: notes.length, ok: notes.length >= 2, areas: [], up: [], down: [], low: [], same: [] };
+    if (!res.ok) return res;
+    res.points = notes.map(n => ({ date: n.date, type: n.type, pct: pctOf(n.obs.map(o => o.level)), n: n.obs.length }));
+    const first = res.points[0], last = res.points[res.points.length - 1];
+    PROGRAM_AREAS.forEach(a => {
+      const ns = notes.map(n => ({ date: n.date, obs: n.obs.filter(o => areaOfCode(o.code) === a.id) })).filter(x => x.obs.length);
+      if (!ns.length) return;
+      const pts = ns.map(x => pctOf(x.obs.map(o => o.level)));
+      res.areas.push({ area: a, times: ns.length, first: pts[0], last: pts[pts.length - 1], diff: Math.round((pts[pts.length - 1] - pts[0]) * 10) / 10, firstDate: ns[0].date, lastDate: ns[ns.length - 1].date });
+    });
+    const by = {};
+    notes.forEach(n => n.obs.forEach(o => (by[o.code] = by[o.code] || { code: o.code, text: o.text, list: [] }).list.push({ date: n.date, level: o.level })));
+    Object.values(by).forEach(o => {
+      const f = o.list[0].level, l = o.list[o.list.length - 1].level;
+      o.first = f; o.last = l;
+      if (o.list.length >= 2) (l > f ? res.up : l < f ? res.down : res.same).push(o);
+      if (l === 1) res.low.push(o);
+    });
+    res.pctFirst = first.pct; res.pctLast = last.pct; res.diff = Math.round((last.pct - first.pct) * 10) / 10;
+    res.text = noteProgressText(kid, res);
+    return res;
+  }
+  function noteProgressText(kid, r) {
+    const nm = kid.name, d1 = r.notes[0].date, d2 = r.notes[r.notes.length - 1].date;
+    const tc = t => r.notes.filter(n => n.type === t).length;
+    const lines = [];
+    lines.push(`${nm} нь ${d1}–${d2} хооронд хийсэн ${r.count} удаагийн ажиглалт, ярилцлагын тэмдэглэлээр (ажиглалт ${tc("ajiglalt")}, ярилцлага ${tc("yariltslaga")}${tc("etseg") ? `, эцэг эхээс авсан мэдээлэл ${tc("etseg")}` : ""}) суралцахуйн үр дүнгийн хангалт ${r.pctFirst}%-иас ${r.pctLast}% болж ${r.diff > 0 ? `${r.diff}%-иар ахисан` : r.diff < 0 ? `${-r.diff}%-иар буурсан` : "тогтвортой байна"}.`);
+    const ar = r.areas.filter(a => a.times >= 2);
+    if (ar.length) lines.push(ar.map(a => `${a.area.name}: ${a.first}% → ${a.last}% (${a.diff > 0 ? "ахисан" : a.diff < 0 ? "буурсан" : "тогтвортой"})`).join("; ") + ".");
+    if (r.up.length) lines.push(`Ахиц гарсан: ${r.up.map(o => `${o.code} ${o.text.replace(/\.$/, "")}`).join("; ")}.`);
+    if (r.same.length) lines.push(`Тогтвортой: ${r.same.map(o => o.code).join(", ")}.`);
+    const att = r.down.concat(r.low.filter(o => !r.down.includes(o)));
+    if (att.length) lines.push(`Цаашид анхаарч дэмжих: ${att.map(o => `${o.code} ${o.text.replace(/\.$/, "")}`).join("; ")}.`);
+    const band = RESULT_BANDS[bandOf(r.pctLast)];
+    lines.push(`Одоогийн түвшин «${band.name}» — ${band.support} шаардлагатай.`);
+    return lines.join("\n");
+  }
+  function noteProgressCard(kid) {
+    const r = noteProgress(kid);
+    if (!r.ok) return `<p class="muted small">Ахиц тодорхойлоход суралцахуйн үр дүн сонгож үнэлсэн <b>2 ба түүнээс дээш</b> ажиглалт, ярилцлагын тэмдэглэл шаардлагатай. Одоо: <b>${r.count}</b>. Дээрх «Ажиглалт, ярилцлагын тэмдэглэл» хэсэгт өөр өдөр дахин ажиглаж нэмнэ үү.</p>`;
+    const tr = d => d > 0 ? `<span class="op-trend up">↑ +${d}%</span>` : d < 0 ? `<span class="op-trend down">↓ ${d}%</span>` : `<span class="op-trend same">→ 0%</span>`;
+    return `
+      <p class="small"><b>${r.count}</b> тэмдэглэл · ${esc(r.notes[0].date)} – ${esc(r.notes[r.notes.length - 1].date)} · Нийт хангалт: <b>${r.pctFirst}% → ${r.pctLast}%</b> ${tr(r.diff)}</p>
+      <div class="chart">
+        <div class="chart-lines"><span>100%</span><span>65%</span><span>36%</span><span>0%</span></div>
+        <div class="bars">${r.points.map(x => `
+          <div class="bar-col" title="${esc(x.date)} · ${esc(NOTE_TYPES[x.type] || "")} · ${x.n} үр дүн · ${x.pct}%">
+            <div class="bar lv${RESULT_BANDS[bandOf(x.pct)].tag}" style="height:${Math.max(4, x.pct)}%"><span>${Math.round(x.pct)}</span></div>
+            <small>${x.type === "yariltslaga" ? "💬" : "👀"}<br>${esc((x.date || "").slice(5))}</small>
+          </div>`).join("")}</div>
+      </div>
+      <div class="table-wrap"><table class="op-table h-table">
+        <tr><th>Хөгжлийн чиглэл</th><th>Ажигласан</th><th>Эхний</th><th>Сүүлийн</th><th>Ахиц</th></tr>
+        ${r.areas.map(a => `<tr><td><b>${esc(a.area.name)}</b></td><td>${a.times} удаа</td><td>${a.first}%</td><td>${a.last}%</td>
+          <td>${a.times >= 2 ? tr(a.diff) : `<span class="muted small">дахин ажиглах</span>`}</td></tr>`).join("")}
+      </table></div>
+      <label class="small" style="display:block;margin-top:10px"><b>Ахицын дүгнэлт</b> (автоматаар бичигдсэн — хуулж авч болно)
+        <textarea id="kNpText" rows="6" readonly>${esc(r.text)}</textarea></label>
+      <button class="btn" data-k="npcopy">📋 Хуулах</button>`;
+  }
 
   /* Суралцахуйн үр дүн бүрээр ахицыг нэгтгэнэ */
   function outcomeProgress(kid) {
@@ -1306,6 +1376,17 @@ ${healthCards(kid)}
         (n.obs || []).forEach(o => out.push(p(run(`   • ${o.code}. ${o.text} — ${obsScale(areaOfCode(o.code))[o.level].name}`, { size: 20 }), { spacing: { after: 20 } })));
       });
     }
+    const np = noteProgress(kid);
+    if (np.ok) {
+      out.push(p(run("Ажиглалт, ярилцлагын тэмдэглэлээр тодорхойлсон ахиц", { bold: true, size: 26 }), { spacing: { before: 240, after: 80 } }));
+      const rows = [new D.TableRow({ tableHeader: true, children: [
+        cell("Хөгжлийн чиглэл", { bold: true, shade: "E8EEF7", width: 34 }), cell("Ажигласан", { bold: true, shade: "E8EEF7", width: 16 }),
+        cell("Эхний", { bold: true, shade: "E8EEF7", width: 16 }), cell("Сүүлийн", { bold: true, shade: "E8EEF7", width: 16 }), cell("Ахиц", { bold: true, shade: "E8EEF7", width: 18 })] })];
+      np.areas.forEach(a => rows.push(row([cell(a.area.name), cell(`${a.times} удаа`), cell(`${a.first}%`), cell(`${a.last}%`),
+        cell(a.times >= 2 ? (a.diff > 0 ? `Ахисан (+${a.diff}%)` : a.diff < 0 ? `Буурсан (${a.diff}%)` : "Тогтвортой") : "—")])));
+      out.push(table(rows));
+      np.text.split("\n").forEach(l => out.push(p(run(l), { alignment: D.AlignmentType.JUSTIFIED, spacing: { before: 60, after: 60 } })));
+    }
     const prog = outcomeProgress(kid);
     if (prog.length) {
       out.push(p(run("Суралцахуйн үр дүнгийн ахиц", { bold: true, size: 26 }), { spacing: { before: 240, after: 80 } }));
@@ -1452,6 +1533,10 @@ ${healthCards(kid)}
       ${kid.notes && kid.notes.length ? `<h2>Ажиглалт, ярилцлагын тэмдэглэл</h2>
         ${kid.notes.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(n => `<p class="p-text"><b>${esc(n.date)} · ${esc(NOTE_TYPES[n.type] || n.type)}:</b> ${esc(n.text || "")}
           ${(n.obs || []).map(o => `<br>• ${esc(o.code)}. ${esc(o.text)} — ${esc(obsScale(areaOfCode(o.code))[o.level].name)}`).join("")}</p>`).join("")}` : ""}
+      ${(() => { const np = noteProgress(kid); return np.ok ? `<h2>Ажиглалт, ярилцлагын тэмдэглэлээр тодорхойлсон ахиц</h2>
+        <table class="p-rate"><tr><th>Хөгжлийн чиглэл</th><th>Ажигласан</th><th>Эхний</th><th>Сүүлийн</th><th>Ахиц</th></tr>
+        ${np.areas.map(a => `<tr><td>${esc(a.area.name)}</td><td>${a.times} удаа</td><td>${a.first}%</td><td>${a.last}%</td><td>${a.times >= 2 ? (a.diff > 0 ? `Ахисан (+${a.diff}%)` : a.diff < 0 ? `Буурсан (${a.diff}%)` : "Тогтвортой") : "—"}</td></tr>`).join("")}</table>
+        <div class="p-text">${esc(np.text).replace(/\n/g, "<br>")}</div>` : ""; })()}
       ${(() => { const pr = outcomeProgress(kid); const T = { up: "Ахисан", down: "Буурсан", same: "Тогтвортой" };
         return pr.length ? `<h2>Суралцахуйн үр дүнгийн ахиц</h2>` + pr.map(x => `<p><b>${esc(x.area.name)}: ${x.pct}% — «${RESULT_BANDS[x.band].name}»</b></p>
         <table class="p-rate"><tr><th>Суралцахуйн үр дүн</th><th>Ажиглалт</th><th>Одоо</th><th>Ахиц</th></tr>
@@ -1908,6 +1993,7 @@ ${healthCards(kid)}
       const b = e.target.closest("[data-k]");
       if (!b) return;
       const a = b.dataset.k;
+      if (a === "npcopy") { const t = $("kNpText"); t.select(); try { await navigator.clipboard.writeText(t.value); } catch { document.execCommand("copy"); } toast("Хуулагдлаа"); }
       if (a === "new") startWorkForKid(kid);
       if (a === "save") saveKidInfo(kid);
       if (a === "del") deleteKid(kid);
